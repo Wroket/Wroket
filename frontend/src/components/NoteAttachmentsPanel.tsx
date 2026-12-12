@@ -1,17 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
+import AttachmentSourceMenu from "@/components/AttachmentSourceMenu";
 import { SoftLockHint, PlanBadge } from "@/components/SoftLock";
 import { useLocale } from "@/lib/LocaleContext";
 import { ApiClientError } from "@/lib/apiErrors";
 import {
-  ATTACHMENT_ACCEPT,
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS_PER_NOTE,
   MAX_ATTACHMENTS_PER_TASK,
 } from "@/lib/attachmentAccept";
+import { CloudPickerError } from "@/lib/cloudPickers/common";
+import {
+  isDropboxChooserConfigured,
+  pickAttachmentFromDropbox,
+  preloadDropboxChooser,
+} from "@/lib/cloudPickers/dropboxChooser";
+import {
+  isGoogleDrivePickerConfigured,
+  pickAttachmentFromGoogleDrive,
+  preloadGoogleDrivePicker,
+} from "@/lib/cloudPickers/googleDrivePicker";
 import { takeUpToCapacity, uploadSequentially } from "@/lib/uploadQueue";
 import {
   getNoteAttachments,
@@ -153,7 +164,7 @@ export default function NoteAttachmentsPanel({
   onExtractText,
   refreshKey,
 }: NoteAttachmentsPanelProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [data, setData] = useState<NoteAttachmentsResponse | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadLabel, setUploadLabel] = useState<string | null>(null);
@@ -163,6 +174,8 @@ export default function NoteAttachmentsPanel({
 
   const locked = freeTierLocked || quotaLocked;
   const maxCap = todoId ? MAX_ATTACHMENTS_PER_TASK : MAX_ATTACHMENTS_PER_NOTE;
+  const driveEnabled = useMemo(() => isGoogleDrivePickerConfigured(), []);
+  const dropboxEnabled = useMemo(() => isDropboxChooserConfigured(), []);
 
   useEffect(() => {
     setData(null);
@@ -170,84 +183,122 @@ export default function NoteAttachmentsPanel({
     getNoteAttachments(noteId).then(setData).catch(() => setData({ noteAttachments: [], taskAttachments: [] }));
   }, [noteId, refreshKey]);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Copy before clearing — FileList is live; value="" empties it immediately.
-    const list = Array.from(e.target.files ?? []);
-    e.target.value = "";
-    if (!list.length || locked) return;
+  useEffect(() => {
+    if (driveEnabled) preloadGoogleDrivePicker().catch(() => {});
+    if (dropboxEnabled) preloadDropboxChooser().catch(() => {});
+  }, [driveEnabled, dropboxEnabled]);
 
-    const noteAtts = data?.noteAttachments ?? [];
-    const taskAtts = data?.taskAttachments ?? [];
-    const currentCount = todoId ? taskAtts.length : noteAtts.length;
-    const remaining = Math.max(0, maxCap - currentCount);
-    if (remaining <= 0) {
-      setError(t("notes.attachMaxReached"));
-      return;
-    }
+  const uploadFiles = useCallback(
+    async (list: File[]) => {
+      if (!list.length || locked) return;
 
-    const { selected, overflow } = takeUpToCapacity(list, remaining);
-    const oversized = selected.filter((f) => f.size > MAX_ATTACHMENT_BYTES);
-    const toUpload = selected.filter((f) => f.size <= MAX_ATTACHMENT_BYTES);
+      const noteAtts = data?.noteAttachments ?? [];
+      const taskAtts = data?.taskAttachments ?? [];
+      const currentCount = todoId ? taskAtts.length : noteAtts.length;
+      const remaining = Math.max(0, maxCap - currentCount);
+      if (remaining <= 0) {
+        setError(t("notes.attachMaxReached"));
+        return;
+      }
 
-    setError(null);
-    if (oversized.length > 0 && toUpload.length === 0) {
-      setError(t("errors.code.ATTACHMENT_TOO_LARGE"));
-      return;
-    }
+      const { selected, overflow } = takeUpToCapacity(list, remaining);
+      const oversized = selected.filter((f) => f.size > MAX_ATTACHMENT_BYTES);
+      const toUpload = selected.filter((f) => f.size <= MAX_ATTACHMENT_BYTES);
 
-    setUploading(true);
-    setUploadLabel(
-      t("notes.attachProgress")
-        .replace("{{done}}", "0")
-        .replace("{{total}}", String(toUpload.length)),
-    );
+      setError(null);
+      if (oversized.length > 0 && toUpload.length === 0) {
+        setError(t("errors.code.ATTACHMENT_TOO_LARGE"));
+        return;
+      }
 
-    const { results, errors } = await uploadSequentially(
-      toUpload,
-      async (file) => uploadNoteAttachment(noteId, file),
-      (done, total) => {
-        setUploadLabel(
-          t("notes.attachProgress")
-            .replace("{{done}}", String(done))
-            .replace("{{total}}", String(total)),
-        );
-      },
-    );
-
-    try {
-      const fresh = await getNoteAttachments(noteId);
-      setData(fresh);
-    } catch {
-      /* keep previous list */
-    }
-
-    const msgs: string[] = [];
-    if (overflow > 0 || oversized.length > 0) {
-      msgs.push(
-        t("notes.attachCapOverflow")
-          .replace("{{sent}}", String(results.length))
-          .replace("{{skipped}}", String(overflow + oversized.length)),
+      setUploading(true);
+      setUploadLabel(
+        t("notes.attachProgress")
+          .replace("{{done}}", "0")
+          .replace("{{total}}", String(toUpload.length)),
       );
-    }
-    if (errors.length > 0) {
-      const first = errors[0]!.error;
-      if (first instanceof ApiClientError && first.code === "FREE_QUOTA_ATTACHMENTS") {
-        setQuotaLocked(true);
-        msgs.push(t("errors.code.FREE_QUOTA_ATTACHMENTS"));
-      } else if (errors.length === toUpload.length) {
-        msgs.push(first.message || t("notes.attachError"));
-      } else {
+
+      const { results, errors } = await uploadSequentially(
+        toUpload,
+        async (file) => uploadNoteAttachment(noteId, file),
+        (done, total) => {
+          setUploadLabel(
+            t("notes.attachProgress")
+              .replace("{{done}}", String(done))
+              .replace("{{total}}", String(total)),
+          );
+        },
+      );
+
+      try {
+        const fresh = await getNoteAttachments(noteId);
+        setData(fresh);
+      } catch {
+        /* keep previous list */
+      }
+
+      const msgs: string[] = [];
+      if (overflow > 0 || oversized.length > 0) {
         msgs.push(
-          t("notes.attachPartialError")
-            .replace("{{ok}}", String(results.length))
-            .replace("{{fail}}", String(errors.length)),
+          t("notes.attachCapOverflow")
+            .replace("{{sent}}", String(results.length))
+            .replace("{{skipped}}", String(overflow + oversized.length)),
         );
       }
+      if (errors.length > 0) {
+        const first = errors[0]!.error;
+        if (first instanceof ApiClientError && first.code === "FREE_QUOTA_ATTACHMENTS") {
+          setQuotaLocked(true);
+          msgs.push(t("errors.code.FREE_QUOTA_ATTACHMENTS"));
+        } else if (errors.length === toUpload.length) {
+          msgs.push(first.message || t("notes.attachError"));
+        } else {
+          msgs.push(
+            t("notes.attachPartialError")
+              .replace("{{ok}}", String(results.length))
+              .replace("{{fail}}", String(errors.length)),
+          );
+        }
+      }
+      setError(msgs.length ? msgs.join(" ") : null);
+      setUploading(false);
+      setUploadLabel(null);
+    },
+    [data, locked, maxCap, noteId, t, todoId],
+  );
+
+  const cloudErrorMessage = useCallback(
+    (err: unknown) => {
+      if (err instanceof CloudPickerError) {
+        if (err.code === "PICKER_NATIVE_DOC") return t("notes.attachCloudNativeDoc");
+        if (err.message === "too large") return t("errors.code.ATTACHMENT_TOO_LARGE");
+        if (err.code === "PICKER_NOT_CONFIGURED") return t("notes.attachCloudUnavailable");
+        return t("notes.attachCloudError");
+      }
+      return err instanceof Error ? err.message : t("notes.attachCloudError");
+    },
+    [t],
+  );
+
+  const pickFromDrive = useCallback(async () => {
+    if (locked || uploading) return;
+    try {
+      const picked = await pickAttachmentFromGoogleDrive(locale === "fr" ? "fr" : "en");
+      if (picked) await uploadFiles([picked.file]);
+    } catch (err) {
+      setError(cloudErrorMessage(err));
     }
-    setError(msgs.length ? msgs.join(" ") : null);
-    setUploading(false);
-    setUploadLabel(null);
-  };
+  }, [cloudErrorMessage, locale, locked, uploadFiles, uploading]);
+
+  const pickFromDropbox = useCallback(async () => {
+    if (locked || uploading) return;
+    try {
+      const picked = await pickAttachmentFromDropbox();
+      if (picked) await uploadFiles([picked.file]);
+    } catch (err) {
+      setError(cloudErrorMessage(err));
+    }
+  }, [cloudErrorMessage, locked, uploadFiles, uploading]);
 
   const handleDelete = async (att: NoteAttachment) => {
     if (!window.confirm(t("notes.attachDeleteConfirm"))) return;
@@ -282,32 +333,38 @@ export default function NoteAttachmentsPanel({
           {locked && isOwner ? <PlanBadge tier="freeQuota" /> : null}
         </span>
         {isOwner && !(locked || atCap) && (
-          <label
-            htmlFor={fileInputId}
-            data-testid="note-attach-add"
-            className={`relative inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 dark:text-slate-300 hover:bg-zinc-100 dark:hover:bg-slate-800 transition-colors cursor-pointer ${
-              uploading ? "pointer-events-none opacity-50" : ""
-            }`}
-          >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            {uploading ? (uploadLabel ?? t("notes.attachUploading")) : t("notes.attachUpload")}
-            {/*
-              Native label+file input (opacity overlay) — avoids Chromium refusing
-              programmatic .click() on clipped/sr-only inputs.
-            */}
+          <div className="flex flex-col items-end gap-1" data-testid="note-attach-add">
+            {uploading ? (
+              <span className="text-xs text-zinc-500 dark:text-slate-400">
+                {uploadLabel ?? t("notes.attachUploading")}
+              </span>
+            ) : (
+              <AttachmentSourceMenu
+                disabled={uploading || locked}
+                driveEnabled={driveEnabled}
+                dropboxEnabled={dropboxEnabled}
+                onDeviceFiles={(files) => void uploadFiles(files)}
+                onPickDrive={() => void pickFromDrive()}
+                onPickDropbox={() => void pickFromDropbox()}
+              />
+            )}
+            {/* Hidden input kept for paperclip toolbar programmatic click / label fallback. */}
             <input
               id={fileInputId}
               type="file"
               multiple
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-              onChange={(ev) => void handleFileChange(ev)}
-              accept={ATTACHMENT_ACCEPT}
+              className="sr-only"
+              tabIndex={-1}
+              accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip,.json"
               disabled={uploading || locked}
-              aria-label={t("notes.attachUpload")}
+              aria-hidden
+              onChange={(ev) => {
+                const list = Array.from(ev.target.files ?? []);
+                ev.target.value = "";
+                void uploadFiles(list);
+              }}
             />
-          </label>
+          </div>
         )}
         {isOwner && (locked || atCap) && (
           <span

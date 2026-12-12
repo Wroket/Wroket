@@ -1,6 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
+import AttachmentSourceMenu from "@/components/AttachmentSourceMenu";
 import { SoftLock, SoftLockHint, PlanBadge } from "@/components/SoftLock";
 import { downloadAttachment } from "@/lib/api";
 import { useLocale } from "@/lib/LocaleContext";
@@ -54,6 +55,11 @@ export interface TaskEditAdvancedZoneProps {
   attachmentUploading: boolean;
   attachmentInputRef: RefObject<HTMLInputElement | null>;
   onAttachmentFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onAttachmentFiles: (files: File[]) => void;
+  driveEnabled: boolean;
+  dropboxEnabled: boolean;
+  onPickDrive: () => void;
+  onPickDropbox: () => void;
   onDeleteAttachment: (attachmentId: string) => void;
   formatAttachmentSize: (n: number) => string;
   comments: Comment[];
@@ -119,6 +125,11 @@ export default function TaskEditAdvancedZone({
   attachmentUploading,
   attachmentInputRef,
   onAttachmentFile,
+  onAttachmentFiles,
+  driveEnabled,
+  dropboxEnabled,
+  onPickDrive,
+  onPickDropbox,
   onDeleteAttachment,
   formatAttachmentSize,
   comments,
@@ -382,29 +393,29 @@ export default function TaskEditAdvancedZone({
             </h4>
             <p className="text-[10px] text-zinc-400 dark:text-slate-500 mt-0.5">{t("edit.maxSize")}</p>
           </div>
-          {isTaskOwner && (
-            <>
+          {isTaskOwner && !freeTierContentLocks && (
+            <div className="shrink-0">
+              <AttachmentSourceMenu
+                layout="inline"
+                disabled={attachmentUploading}
+                driveEnabled={driveEnabled}
+                dropboxEnabled={dropboxEnabled}
+                onDeviceFiles={onAttachmentFiles}
+                onPickDrive={onPickDrive}
+                onPickDropbox={onPickDropbox}
+              />
               <input
                 ref={attachmentInputRef}
                 type="file"
                 multiple
                 className="sr-only"
+                tabIndex={-1}
+                aria-hidden
                 onChange={onAttachmentFile}
                 accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip,.json,image/*,application/pdf,application/zip,application/x-zip-compressed"
-                disabled={attachmentUploading || freeTierContentLocks}
+                disabled={attachmentUploading}
               />
-              <button
-                type="button"
-                disabled={attachmentUploading || freeTierContentLocks}
-                onClick={() => {
-                  if (freeTierContentLocks) return;
-                  attachmentInputRef.current?.click();
-                }}
-                className="shrink-0 rounded border border-emerald-300 dark:border-emerald-600 px-2 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 disabled:opacity-50"
-              >
-                {t("edit.addFile")}
-              </button>
-            </>
+            </div>
           )}
         </div>
         {freeTierContentLocks && isTaskOwner && (

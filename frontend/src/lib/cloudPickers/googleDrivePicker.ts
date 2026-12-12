@@ -5,14 +5,19 @@
  * files the user picks) + Google Picker + `drive/v3/files/{id}?alt=media`.
  * The access token stays in module memory and is never sent to the Wroket API.
  */
+import { MAX_ATTACHMENT_BYTES } from "@/lib/attachmentAccept";
 import { OCR_MAX_INPUT_BYTES } from "@/lib/imageNormalize";
 
 import {
+  blobToAttachmentFile,
   CloudPickerError,
   downloadPickedFile,
+  isGoogleNativeMime,
   loadScriptOnce,
   mimeFromName,
+  PICKER_ATTACHMENT_MIME_TYPES,
   PICKER_IMAGE_MIME_TYPES,
+  type PickedAttachment,
   type PickedImage,
 } from "./common";
 
@@ -45,7 +50,7 @@ interface GoogleGlobal {
       setSelectFolderEnabled(v: boolean): unknown;
     };
     PickerBuilder: new () => PickerBuilder;
-    ViewId: { DOCS_IMAGES: string };
+    ViewId: { DOCS_IMAGES: string; DOCS: string };
     Action: { PICKED: string; CANCEL: string };
     Feature: { NAV_HIDDEN: string };
   };
@@ -140,11 +145,19 @@ function requestToken(): Promise<string | null> {
   });
 }
 
-function showPicker(accessToken: string, locale: string): Promise<PickerResponse["docs"] | null> {
+function showPicker(
+  accessToken: string,
+  locale: string,
+  mode: "image" | "attachment",
+): Promise<PickerResponse["docs"] | null> {
   return new Promise((resolve) => {
     const google = window.google!;
-    const view = new google.picker.DocsView(google.picker.ViewId.DOCS_IMAGES);
-    view.setMimeTypes(PICKER_IMAGE_MIME_TYPES.join(","));
+    const viewId =
+      mode === "image" ? google.picker.ViewId.DOCS_IMAGES : google.picker.ViewId.DOCS;
+    const view = new google.picker.DocsView(viewId);
+    view.setMimeTypes(
+      (mode === "image" ? PICKER_IMAGE_MIME_TYPES : PICKER_ATTACHMENT_MIME_TYPES).join(","),
+    );
     view.setIncludeFolders(true);
     view.setSelectFolderEnabled(false);
     const picker = new google.picker.PickerBuilder()
@@ -162,6 +175,30 @@ function showPicker(accessToken: string, locale: string): Promise<PickerResponse
   });
 }
 
+async function downloadDriveDoc(
+  accessToken: string,
+  doc: NonNullable<PickerResponse["docs"]>[number],
+  maxBytes: number,
+): Promise<{ blob: Blob; name: string }> {
+  if (isGoogleNativeMime(doc.mimeType)) {
+    throw new CloudPickerError("PICKER_NATIVE_DOC");
+  }
+  const size = Number(doc.sizeBytes ?? 0);
+  if (size > maxBytes) throw new CloudPickerError("PICKER_DOWNLOAD_FAILED", "too large");
+
+  const blob = await downloadPickedFile(
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(doc.id)}?alt=media`,
+    { headers: { Authorization: `Bearer ${accessToken}` } },
+    maxBytes,
+  );
+  const name = doc.name ?? "drive-file";
+  const type = blob.type || doc.mimeType || mimeFromName(name);
+  return {
+    blob: type && type !== blob.type ? new Blob([blob], { type }) : blob,
+    name,
+  };
+}
+
 /**
  * Let the user pick one image in Google Drive and download it.
  * Resolves to `null` when the user cancels (consent or picker).
@@ -171,19 +208,23 @@ export async function pickImageFromGoogleDrive(locale: string): Promise<PickedIm
   await preloadGoogleDrivePicker();
   const accessToken = await requestToken();
   if (!accessToken) return null;
-  const docs = await showPicker(accessToken, locale);
+  const docs = await showPicker(accessToken, locale, "image");
   const doc = docs?.[0];
   if (!doc) return null;
+  return downloadDriveDoc(accessToken, doc, OCR_MAX_INPUT_BYTES);
+}
 
-  const size = Number(doc.sizeBytes ?? 0);
-  if (size > OCR_MAX_INPUT_BYTES) throw new CloudPickerError("PICKER_DOWNLOAD_FAILED", "too large");
-
-  const blob = await downloadPickedFile(
-    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(doc.id)}?alt=media`,
-    { headers: { Authorization: `Bearer ${accessToken}` } },
-    OCR_MAX_INPUT_BYTES,
-  );
-  const name = doc.name ?? "drive-image";
-  const type = blob.type || doc.mimeType || mimeFromName(name);
-  return { blob: type && type !== blob.type ? new Blob([blob], { type }) : blob, name };
+/**
+ * Pick any allowlisted attachment from Drive (5 Mo cap).
+ * @throws CloudPickerError including `PICKER_NATIVE_DOC` for Google Docs/Sheets.
+ */
+export async function pickAttachmentFromGoogleDrive(locale: string): Promise<PickedAttachment | null> {
+  await preloadGoogleDrivePicker();
+  const accessToken = await requestToken();
+  if (!accessToken) return null;
+  const docs = await showPicker(accessToken, locale, "attachment");
+  const doc = docs?.[0];
+  if (!doc) return null;
+  const { blob, name } = await downloadDriveDoc(accessToken, doc, MAX_ATTACHMENT_BYTES);
+  return { file: blobToAttachmentFile(blob, name, doc.mimeType) };
 }

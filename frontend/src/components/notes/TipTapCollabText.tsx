@@ -8,6 +8,7 @@ import Placeholder from "@tiptap/extension-placeholder";
 import type { Editor } from "@tiptap/react";
 
 import { useNoteCollab } from "@/components/notes/NoteCollabProvider";
+import { NoteLinkChip } from "@/components/notes/noteLinkChipExtension";
 import {
   RemoteCaretsExtension,
   setRemoteCarets,
@@ -64,17 +65,10 @@ export default function TipTapCollabText({
       StarterKit.configure({
         heading: { levels: [2] },
         undoRedo: false,
-        link: {
-          autolink: true,
-          linkOnPaste: true,
-          openOnClick: true,
-          defaultProtocol: "https",
-          HTMLAttributes: {
-            target: "_blank",
-            rel: "noopener noreferrer",
-          },
-        },
+        /** Replaced by NoteLinkChip (favicon + short label). */
+        link: false,
       }),
+      NoteLinkChip,
       Placeholder.configure({ placeholder }),
       RemoteCaretsExtension.configure({
         cursorAriaLabel: (name) => ariaLabelRef.current?.(name) ?? name,

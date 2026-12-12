@@ -1616,6 +1616,21 @@ const translations = {
   "notes.attachFromTask": { fr: "Pièce jointe de la tâche liée", en: "Attachment from linked task" },
   "notes.attachTaskBadge": { fr: "tâche", en: "task" },
   "notes.attachToolbar": { fr: "Pièces jointes", en: "Attachments" },
+  "notes.attachSourceDevice": { fr: "Appareil", en: "Device" },
+  "notes.attachSourceDrive": { fr: "Google Drive", en: "Google Drive" },
+  "notes.attachSourceDropbox": { fr: "Dropbox", en: "Dropbox" },
+  "notes.attachCloudNativeDoc": {
+    fr: "Les documents Google Docs/Sheets natifs ne sont pas importables. Exportez-les (PDF, DOCX…) puis réessayez.",
+    en: "Native Google Docs/Sheets cannot be imported. Export them (PDF, DOCX…) then try again.",
+  },
+  "notes.attachCloudError": {
+    fr: "Impossible d’importer depuis le cloud.",
+    en: "Could not import from the cloud.",
+  },
+  "notes.attachCloudUnavailable": {
+    fr: "Import cloud non configuré.",
+    en: "Cloud import is not configured.",
+  },
   "notes.ocr.button": { fr: "Extraire le texte d’une photo", en: "Extract text from a photo" },
   "notes.ocr.importPhoto": { fr: "Importer depuis une photo", en: "Import from photo" },
   "notes.fmtHeading": { fr: "Titre", en: "Heading" },

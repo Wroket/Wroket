@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useLocale } from "@/lib/LocaleContext";
 import { useFocusTrap } from "@/lib/useFocusTrap";
@@ -25,6 +25,17 @@ import {
 } from "@/lib/api";
 import { broadcastResourceChange } from "@/lib/useResourceSync";
 import { MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_TASK } from "@/lib/attachmentAccept";
+import { CloudPickerError } from "@/lib/cloudPickers/common";
+import {
+  isDropboxChooserConfigured,
+  pickAttachmentFromDropbox,
+  preloadDropboxChooser,
+} from "@/lib/cloudPickers/dropboxChooser";
+import {
+  isGoogleDrivePickerConfigured,
+  pickAttachmentFromGoogleDrive,
+  preloadGoogleDrivePicker,
+} from "@/lib/cloudPickers/googleDrivePicker";
 import { takeUpToCapacity, uploadSequentially } from "@/lib/uploadQueue";
 import type {
   Comment,
@@ -93,7 +104,7 @@ export default function TaskEditModal({
   onTodoUpdated,
 }: TaskEditModalProps) {
   void _onAssignLookup;
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { uiV2 } = useUiV2();
   const { toast } = useToast();
   const { user } = useAuth();
@@ -340,41 +351,85 @@ export default function TaskEditModal({
     return `${(n / (1024 * 1024)).toFixed(1)} Mo`;
   };
 
+  const driveEnabled = useMemo(() => isGoogleDrivePickerConfigured(), []);
+  const dropboxEnabled = useMemo(() => isDropboxChooserConfigured(), []);
+
+  useEffect(() => {
+    if (driveEnabled) preloadGoogleDrivePicker().catch(() => {});
+    if (dropboxEnabled) preloadDropboxChooser().catch(() => {});
+  }, [driveEnabled, dropboxEnabled]);
+
+  const uploadAttachmentFiles = useCallback(
+    async (list: File[]) => {
+      if (!list.length) return;
+      const remaining = Math.max(0, MAX_ATTACHMENTS_PER_TASK - attachments.length);
+      if (remaining <= 0) {
+        toast.error(t("notes.attachMaxReached"));
+        return;
+      }
+      const { selected, overflow } = takeUpToCapacity(list, remaining);
+      const toUpload = selected.filter((f) => f.size <= MAX_ATTACHMENT_BYTES);
+      if (toUpload.length === 0) {
+        toast.error(t("edit.maxSize"));
+        return;
+      }
+      setAttachmentUploading(true);
+      try {
+        const { results, errors } = await uploadSequentially(toUpload, (file) =>
+          uploadAttachment(todo.id, file),
+        );
+        if (results.length) setAttachments((prev) => [...prev, ...results]);
+        if (overflow > 0 || errors.length > 0) {
+          toast.error(
+            t("notes.attachPartialError")
+              .replace("{{ok}}", String(results.length))
+              .replace("{{fail}}", String(errors.length + overflow)),
+          );
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : t("toast.updateError"));
+      } finally {
+        setAttachmentUploading(false);
+      }
+    },
+    [attachments.length, t, toast, todo.id],
+  );
+
   const handleAttachmentFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Copy before clearing — FileList is live; value="" empties it immediately.
     const list = Array.from(e.target.files ?? []);
     e.target.value = "";
-    if (!list.length) return;
-    const remaining = Math.max(0, MAX_ATTACHMENTS_PER_TASK - attachments.length);
-    if (remaining <= 0) {
-      toast.error(t("notes.attachMaxReached"));
-      return;
-    }
-    const { selected, overflow } = takeUpToCapacity(list, remaining);
-    const toUpload = selected.filter((f) => f.size <= MAX_ATTACHMENT_BYTES);
-    if (toUpload.length === 0) {
-      toast.error(t("edit.maxSize"));
-      return;
-    }
-    setAttachmentUploading(true);
-    try {
-      const { results, errors } = await uploadSequentially(toUpload, (file) =>
-        uploadAttachment(todo.id, file),
-      );
-      if (results.length) setAttachments((prev) => [...prev, ...results]);
-      if (overflow > 0 || errors.length > 0) {
-        toast.error(
-          t("notes.attachPartialError")
-            .replace("{{ok}}", String(results.length))
-            .replace("{{fail}}", String(errors.length + overflow)),
-        );
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("toast.updateError"));
-    } finally {
-      setAttachmentUploading(false);
-    }
+    await uploadAttachmentFiles(list);
   };
+
+  const cloudAttachError = useCallback(
+    (err: unknown) => {
+      if (err instanceof CloudPickerError) {
+        if (err.code === "PICKER_NATIVE_DOC") return t("notes.attachCloudNativeDoc");
+        if (err.message === "too large") return t("edit.maxSize");
+        return t("notes.attachCloudError");
+      }
+      return err instanceof Error ? err.message : t("toast.updateError");
+    },
+    [t],
+  );
+
+  const pickAttachmentDrive = useCallback(async () => {
+    try {
+      const picked = await pickAttachmentFromGoogleDrive(locale === "fr" ? "fr" : "en");
+      if (picked) await uploadAttachmentFiles([picked.file]);
+    } catch (err) {
+      toast.error(cloudAttachError(err));
+    }
+  }, [cloudAttachError, locale, toast, uploadAttachmentFiles]);
+
+  const pickAttachmentDropbox = useCallback(async () => {
+    try {
+      const picked = await pickAttachmentFromDropbox();
+      if (picked) await uploadAttachmentFiles([picked.file]);
+    } catch (err) {
+      toast.error(cloudAttachError(err));
+    }
+  }, [cloudAttachError, toast, uploadAttachmentFiles]);
 
   const handleDeleteAttachment = async (attachmentId: string) => {
     try {
@@ -687,6 +742,11 @@ export default function TaskEditModal({
           attachmentUploading={attachmentUploading}
           attachmentInputRef={attachmentInputRef}
           onAttachmentFile={handleAttachmentFile}
+          onAttachmentFiles={(files) => void uploadAttachmentFiles(files)}
+          driveEnabled={driveEnabled}
+          dropboxEnabled={dropboxEnabled}
+          onPickDrive={() => void pickAttachmentDrive()}
+          onPickDropbox={() => void pickAttachmentDropbox()}
           onDeleteAttachment={handleDeleteAttachment}
           formatAttachmentSize={formatAttachmentSize}
           comments={comments}

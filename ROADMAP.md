@@ -423,6 +423,7 @@ Rendre l'app plus lisible, cohérente et rapide à utiliser, en priorisant les p
   - **Reste** : a11y / dark-mobile revue continue ; polish micro-copies hors parcours critiques.
 - [x] **Vue Liste — colonnes réordonnables (sync profil)** — Drag des en-têtes ; persistance `taskListColumnOrder` via `PUT /auth/me` (multi-appareils).
 - [x] **Vue Liste + Bases — resize colonnes (2026-12-12)** — Poignée bord droit des en-têtes (desktop) ; largeurs en localStorage (`wroket-task-list-column-widths` / `wroket-db-column-widths:{id}`) ; DnD réordonnancement inchangé.
+- [x] **Notes — chips liens + PJ Drive/Dropbox (2026-12-12)** — Chips favicon+hostname (TipTap + TextZone) ; import pièces jointes Notes/tâches via Picker Drive (`drive.file`) et Chooser Dropbox (allowlist MIME 5 Mo) ; Docs natifs Google refusés avec message.
 - [x] **Créneaux intelligents V2** — Suggestions deadline-aware ; SlotPicker modal centré.
 - [x] **PWA (Progressive Web App)** — Installable sur l’écran d’accueil, manifest + service worker pour assets / shell ; complète le responsive existant pour un usage « app-like » sur mobile et tablette — livré 2026-06-07 (`11d77f2`).
 - [x] **Notifications push (Web Push)** — Service worker + abonnement push **par appareil** pour assignations et événements clés **hors onglet / app fermée** ; actions Accepter/Refuser (`task_assigned` → deep-link app + mutation) ; icône 512×512 opaque ; complète in-app + email + webhooks — E2E Android 2026-06-07 ; desktop §I-bis Windows/Mac **validé** 2026-11-13.
