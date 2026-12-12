@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { SoftLockHint, PlanBadge } from "@/components/SoftLock";
@@ -159,7 +159,7 @@ export default function NoteAttachmentsPanel({
   const [uploadLabel, setUploadLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [quotaLocked, setQuotaLocked] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileInputId = `note-attach-input-${noteId}`;
 
   const locked = freeTierLocked || quotaLocked;
   const maxCap = todoId ? MAX_ATTACHMENTS_PER_TASK : MAX_ATTACHMENTS_PER_NOTE;
@@ -280,32 +280,44 @@ export default function NoteAttachmentsPanel({
           {t("notes.attachments")}{total > 0 ? ` · ${total}` : ""}
           {locked && isOwner ? <PlanBadge tier="freeQuota" /> : null}
         </span>
-        {isOwner && (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                if (locked || atCap) return;
-                fileInputRef.current?.click();
-              }}
-              disabled={uploading || locked || atCap}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 dark:text-slate-300 hover:bg-zinc-100 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              {t("notes.attachUpload")}
-            </button>
+        {isOwner && !(locked || atCap) && (
+          <label
+            htmlFor={fileInputId}
+            data-testid="note-attach-add"
+            className={`relative inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 dark:text-slate-300 hover:bg-zinc-100 dark:hover:bg-slate-800 transition-colors cursor-pointer ${
+              uploading ? "pointer-events-none opacity-50" : ""
+            }`}
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            {uploading ? (uploadLabel ?? t("notes.attachUploading")) : t("notes.attachUpload")}
+            {/*
+              Native label+file input (opacity overlay) — avoids Chromium refusing
+              programmatic .click() on clipped/sr-only inputs.
+            */}
             <input
-              ref={fileInputRef}
+              id={fileInputId}
               type="file"
               multiple
-              className="sr-only"
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
               onChange={(ev) => void handleFileChange(ev)}
               accept={ATTACHMENT_ACCEPT}
               disabled={uploading || locked}
+              aria-label={t("notes.attachUpload")}
             />
-          </>
+          </label>
+        )}
+        {isOwner && (locked || atCap) && (
+          <span
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-400 dark:text-slate-500 opacity-50"
+            title={atCap ? t("notes.attachMaxReached") : undefined}
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            {t("notes.attachUpload")}
+          </span>
         )}
       </div>
 

@@ -1402,6 +1402,15 @@ function NotesPageInner() {
                             behavior: "smooth",
                             block: "nearest",
                           });
+                          // Prefer native file input (label overlay); fallback to add control.
+                          const input = document.getElementById(
+                            `note-attach-input-${selected.id}`,
+                          ) as HTMLInputElement | null;
+                          if (input && !input.disabled) {
+                            input.click();
+                            return;
+                          }
+                          document.querySelector<HTMLElement>('[data-testid="note-attach-add"]')?.click();
                         }
                       : undefined
                   }
