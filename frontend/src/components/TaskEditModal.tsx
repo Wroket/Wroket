@@ -341,9 +341,10 @@ export default function TaskEditModal({
   };
 
   const handleAttachmentFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const list = e.target.files;
+    // Copy before clearing — FileList is live; value="" empties it immediately.
+    const list = Array.from(e.target.files ?? []);
     e.target.value = "";
-    if (!list?.length) return;
+    if (!list.length) return;
     const remaining = Math.max(0, MAX_ATTACHMENTS_PER_TASK - attachments.length);
     if (remaining <= 0) {
       toast.error(t("notes.attachMaxReached"));

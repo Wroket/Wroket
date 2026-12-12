@@ -171,9 +171,10 @@ export default function NoteAttachmentsPanel({
   }, [noteId, refreshKey]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const list = e.target.files;
+    // Copy before clearing — FileList is live; value="" empties it immediately.
+    const list = Array.from(e.target.files ?? []);
     e.target.value = "";
-    if (!list?.length || locked) return;
+    if (!list.length || locked) return;
 
     const noteAtts = data?.noteAttachments ?? [];
     const taskAtts = data?.taskAttachments ?? [];
