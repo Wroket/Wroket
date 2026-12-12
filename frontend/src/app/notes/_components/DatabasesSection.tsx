@@ -20,12 +20,21 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
+import ColumnResizeHandle from "@/components/ColumnResizeHandle";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import PageHelpButton from "@/components/PageHelpButton";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/components/AuthContext";
 import { useLocale } from "@/lib/LocaleContext";
 import { ApiClientError, formatUserFacingError } from "@/lib/apiErrors";
+import {
+  DB_COLUMN_DEFAULT_PX,
+  DB_COLUMN_MAX_PX,
+  DB_COLUMN_MIN_PX,
+  clampColumnWidth,
+  readDbColumnWidths,
+  writeDbColumnWidths,
+} from "@/lib/columnResize";
 import { getImportSourceBadge } from "@/lib/importSourceBadge";
 import { getTeams, type Team } from "@/lib/api";
 import { useDatabasePresence } from "@/hooks/useDatabasePresence";
@@ -115,6 +124,7 @@ export default function DatabasesSection({
   const [revisions, setRevisions] = useState<DatabaseRevisionMeta[]>([]);
   const [cellCursor, setCellCursor] = useState<{ rowId: string; columnId: string } | null>(null);
   const [rowConflict, setRowConflict] = useState<RowConflictState | null>(null);
+  const [columnWidths, setColumnWidths] = useState<Record<string, number>>({});
 
   const isOwner = !!(
     selectedId &&
@@ -196,6 +206,27 @@ export default function DatabasesSection({
   }, [initialDatabaseId]);
 
   const selectedDb = useMemo(() => databases.find((d) => d.id === selectedId) ?? null, [databases, selectedId]);
+
+  useEffect(() => {
+    if (!selectedId) {
+      setColumnWidths({});
+      return;
+    }
+    setColumnWidths(readDbColumnWidths(selectedId));
+  }, [selectedId]);
+
+  const handleDbColumnResize = useCallback(
+    (columnId: string, widthPx: number) => {
+      if (!selectedId) return;
+      const nextPx = clampColumnWidth(widthPx, DB_COLUMN_MIN_PX, DB_COLUMN_MAX_PX);
+      setColumnWidths((prev) => {
+        const next = { ...prev, [columnId]: nextPx };
+        writeDbColumnWidths(selectedId, next);
+        return next;
+      });
+    },
+    [selectedId],
+  );
 
   const sortedDatabases = useMemo(
     () => [...databases].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
@@ -1158,6 +1189,8 @@ export default function DatabasesSection({
                           <SortableColumnHeader
                             key={col.id}
                             col={col}
+                            widthPx={columnWidths[col.id] ?? DB_COLUMN_DEFAULT_PX}
+                            onResize={(w) => handleDbColumnResize(col.id, w)}
                             canDelete={isOwner && selectedDb.columns.length > 1}
                             editing={isOwner && editingColumnId === col.id}
                             editingName={editingColumnName}
@@ -1208,6 +1241,11 @@ export default function DatabasesSection({
                           return (
                           <td
                             key={col.id}
+                            style={{
+                              width: columnWidths[col.id] ?? DB_COLUMN_DEFAULT_PX,
+                              minWidth: columnWidths[col.id] ?? DB_COLUMN_DEFAULT_PX,
+                              maxWidth: columnWidths[col.id] ?? DB_COLUMN_DEFAULT_PX,
+                            }}
                             className={`px-3 py-1.5 align-top relative ${peer ? "ring-2 ring-pink-400/70 rounded-sm bg-pink-50/40 dark:bg-pink-950/20" : ""}`}
                             onFocusCapture={() => setCellCursor({ rowId: row.id, columnId: col.id })}
                           >
@@ -1278,6 +1316,8 @@ export default function DatabasesSection({
 
 function SortableColumnHeader({
   col,
+  widthPx,
+  onResize,
   canDelete,
   editing,
   editingName,
@@ -1293,6 +1333,8 @@ function SortableColumnHeader({
   dragLabel,
 }: {
   col: DatabaseColumnDef;
+  widthPx: number;
+  onResize: (widthPx: number) => void;
   canDelete: boolean;
   editing: boolean;
   editingName: string;
@@ -1323,15 +1365,18 @@ function SortableColumnHeader({
     transition,
     opacity: isDragging ? 0.55 : 1,
     zIndex: isDragging ? 2 : undefined,
+    width: widthPx,
+    minWidth: widthPx,
+    maxWidth: widthPx,
   };
 
   return (
     <th
       ref={setNodeRef}
       style={style}
-      className="text-left px-2 py-2.5 text-xs text-zinc-600 dark:text-slate-400 min-w-[120px] whitespace-nowrap bg-zinc-50/80 dark:bg-slate-800/40"
+      className="group/th relative text-left px-2 py-2.5 text-xs text-zinc-600 dark:text-slate-400 whitespace-nowrap bg-zinc-50/80 dark:bg-slate-800/40"
     >
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 min-w-0">
         <button
           type="button"
           className="cursor-grab active:cursor-grabbing touch-none shrink-0 p-0.5 text-zinc-300 dark:text-slate-600 hover:text-zinc-500 dark:hover:text-slate-400"
@@ -1385,6 +1430,11 @@ function SortableColumnHeader({
           </button>
         )}
       </div>
+      <ColumnResizeHandle
+        minPx={DB_COLUMN_MIN_PX}
+        maxPx={DB_COLUMN_MAX_PX}
+        onResize={onResize}
+      />
     </th>
   );
 }

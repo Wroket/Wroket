@@ -629,6 +629,10 @@ const translations = {
   "table.moveDown": { fr: "Descendre", en: "Move down" },
   "table.select": { fr: "Sél.", en: "Sel." },
   "table.reorderColumnHint": { fr: "Glisser pour réordonner la colonne", en: "Drag to reorder column" },
+  "table.resizeColumnHint": {
+    fr: "Glisser le bord pour redimensionner la colonne",
+    en: "Drag the edge to resize the column",
+  },
   "table.columnOrderSaveError": {
     fr: "Impossible d’enregistrer l’ordre des colonnes",
     en: "Could not save column order",

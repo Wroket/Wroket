@@ -328,21 +328,44 @@ html.ui-v2 table.task-list-v2,
 }
 html.ui-v2 table.task-list-v2 .task-list-col-title,
 .ui-v2 table.task-list-v2 .task-list-col-title {
-  width: auto;
+  width: var(--tl-w-title, auto);
+  min-width: var(--tl-w-title, 0);
+  max-width: var(--tl-w-title, none);
   overflow: hidden;
 }
 html.ui-v2 table.task-list-v2 .task-list-col-meta,
 .ui-v2 table.task-list-v2 .task-list-col-meta {
-  width: var(--task-list-meta-col-width);
-  min-width: var(--task-list-meta-col-width);
-  max-width: var(--task-list-meta-col-width);
   white-space: nowrap;
   overflow: visible;
 }
+html.ui-v2 table.task-list-v2 .task-list-col-meta[data-col="priority"],
+.ui-v2 table.task-list-v2 .task-list-col-meta[data-col="priority"] {
+  width: var(--tl-w-priority, var(--task-list-meta-col-width));
+  min-width: var(--tl-w-priority, var(--task-list-meta-col-width));
+  max-width: var(--tl-w-priority, var(--task-list-meta-col-width));
+}
+html.ui-v2 table.task-list-v2 .task-list-col-meta[data-col="effort"],
+.ui-v2 table.task-list-v2 .task-list-col-meta[data-col="effort"] {
+  width: var(--tl-w-effort, var(--task-list-meta-col-width));
+  min-width: var(--tl-w-effort, var(--task-list-meta-col-width));
+  max-width: var(--tl-w-effort, var(--task-list-meta-col-width));
+}
+html.ui-v2 table.task-list-v2 .task-list-col-meta[data-col="deadline"],
+.ui-v2 table.task-list-v2 .task-list-col-meta[data-col="deadline"] {
+  width: var(--tl-w-deadline, var(--task-list-meta-col-width));
+  min-width: var(--tl-w-deadline, var(--task-list-meta-col-width));
+  max-width: var(--tl-w-deadline, var(--task-list-meta-col-width));
+}
+html.ui-v2 table.task-list-v2 .task-list-col-meta[data-col="classification"],
+.ui-v2 table.task-list-v2 .task-list-col-meta[data-col="classification"] {
+  width: var(--tl-w-classification, var(--task-list-meta-col-width));
+  min-width: var(--tl-w-classification, var(--task-list-meta-col-width));
+  max-width: var(--tl-w-classification, var(--task-list-meta-col-width));
+}
 html.ui-v2 table.task-list-v2 .task-list-col-actions,
 .ui-v2 table.task-list-v2 .task-list-col-actions {
-  width: 10.5rem;
-  min-width: 10.5rem;
+  width: var(--tl-w-actions, 10.5rem);
+  min-width: var(--tl-w-actions, 10.5rem);
   white-space: nowrap;
   overflow: visible;
 }

@@ -273,6 +273,7 @@ export default function SortableTaskRow({
         return (
           <td
             key={col}
+            data-col="priority"
             className={`${uiV2 ? "px-4 task-list-col-meta" : "px-4 w-24"} py-3 align-top text-center`}
             onClick={(e) => e.stopPropagation()}
           >
@@ -305,6 +306,7 @@ export default function SortableTaskRow({
         return (
           <td
             key={col}
+            data-col="effort"
             className={`${uiV2 ? "px-4 task-list-col-meta" : "px-4 w-24"} py-3 align-top text-center`}
             onClick={(e) => e.stopPropagation()}
           >
@@ -343,6 +345,7 @@ export default function SortableTaskRow({
         return (
           <td
             key={col}
+            data-col="deadline"
             className={`${uiV2 ? "px-4 task-list-col-meta" : "px-4 w-24"} py-3 align-top text-center`}
             onClick={(e) => {
               e.stopPropagation();
@@ -360,6 +363,7 @@ export default function SortableTaskRow({
         return (
           <td
             key={col}
+            data-col="classification"
             className={`${uiV2 ? "px-4 task-list-col-meta" : "px-4 w-24"} py-3 align-top text-center`}
           >
             <span className={`${metaTag} ${qBadge.cls}`}>

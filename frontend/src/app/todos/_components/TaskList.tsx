@@ -44,6 +44,15 @@ import {
   writeVisibleActions,
   type TaskListActionId,
 } from "@/lib/taskListVisibleActions";
+import ColumnResizeHandle from "@/components/ColumnResizeHandle";
+import {
+  TASK_COLUMN_MAX_PX,
+  TASK_COLUMN_MIN_PX,
+  clampColumnWidth,
+  readTaskColumnWidths,
+  taskColumnWidthCssVars,
+  writeTaskColumnWidths,
+} from "@/lib/columnResize";
 
 export interface TaskListProps {
   todos: Todo[];
@@ -110,12 +119,17 @@ function SortableColumnHeader({
   children,
   align = "left",
   dataTestId,
+  dataCol,
+  onColumnResize,
 }: {
   id: TaskListColumnId;
   className?: string;
   children: ReactNode;
   align?: "left" | "center";
   dataTestId?: string;
+  /** Sets `data-col` for V2 CSS width vars (meta columns). */
+  dataCol?: TaskListColumnId;
+  onColumnResize?: (id: TaskListColumnId, widthPx: number) => void;
 }) {
   const {
     attributes,
@@ -141,12 +155,15 @@ function SortableColumnHeader({
     backgroundColor: isDragging ? "var(--task-list-dnd-bg, rgb(255 255 255))" : undefined,
   };
 
+  const minPx = TASK_COLUMN_MIN_PX[id] ?? 64;
+
   return (
     <th
       ref={setNodeRef}
       style={style}
-      className={`${className ?? ""}${isDragging ? " task-list-col-dragging" : ""}`}
+      className={`group/th ${className ?? ""}${isDragging ? " task-list-col-dragging" : ""}`}
       data-testid={dataTestId}
+      data-col={dataCol}
     >
       <div
         className={`flex items-center gap-1 min-w-0 min-h-4 ${
@@ -162,6 +179,13 @@ function SortableColumnHeader({
           {children}
         </div>
       </div>
+      {onColumnResize ? (
+        <ColumnResizeHandle
+          minPx={minPx}
+          maxPx={TASK_COLUMN_MAX_PX}
+          onResize={(widthPx) => onColumnResize(id, widthPx)}
+        />
+      ) : null}
     </th>
   );
 }
@@ -218,16 +242,35 @@ export default function TaskList({
   const [visibleActions, setVisibleActions] = useState<TaskListActionId[]>(() =>
     readVisibleActions(),
   );
+  const [columnWidths, setColumnWidths] = useState<Record<string, number>>(() =>
+    readTaskColumnWidths(),
+  );
 
   useEffect(() => {
     if (!uiV2) return;
     setVisibleActions(readVisibleActions());
+    setColumnWidths(readTaskColumnWidths());
   }, [uiV2]);
 
   const handleVisibleActionsChange = useCallback((next: TaskListActionId[]) => {
     setVisibleActions(next);
     writeVisibleActions(next);
   }, []);
+
+  const handleColumnResize = useCallback((id: TaskListColumnId, widthPx: number) => {
+    const minPx = TASK_COLUMN_MIN_PX[id] ?? 64;
+    const nextPx = clampColumnWidth(widthPx, minPx, TASK_COLUMN_MAX_PX);
+    setColumnWidths((prev) => {
+      const next = { ...prev, [id]: nextPx };
+      writeTaskColumnWidths(next);
+      return next;
+    });
+  }, []);
+
+  const columnWidthStyle = useMemo(
+    () => (uiV2 ? taskColumnWidthCssVars(columnWidths) : undefined),
+    [uiV2, columnWidths],
+  );
 
   useEffect(() => {
     const next = sanitizeColumnOrder(user?.taskListColumnOrder ?? DEFAULT_TASK_LIST_COLUMNS);
@@ -398,6 +441,8 @@ export default function TaskList({
     onBulkDelete(selectedTodos);
   }, [selectedTodos, onBulkDelete]);
 
+  const resizeProp = uiV2 ? handleColumnResize : undefined;
+
   const renderColumnHeader = (col: TaskListColumnId) => {
     switch (col) {
       case "actions":
@@ -406,6 +451,7 @@ export default function TaskList({
             key={col}
             id={col}
             className={`${uiV2 ? "task-list-col-actions" : "w-16"} pl-2 pr-0.5 ${thPy} ${thBase}`}
+            onColumnResize={resizeProp}
           >
             <span className="inline-flex items-center gap-1 min-w-0">
               <span className={thLabel}>{t("table.actions")}</span>
@@ -424,6 +470,7 @@ export default function TaskList({
             key={col}
             id={col}
             className={`${uiV2 ? "task-list-col-title" : ""} pl-2 pr-4 ${thPy} ${thBase}`}
+            onColumnResize={resizeProp}
           >
             <span className={thLabel}>{t("table.title")}</span>
           </SortableColumnHeader>
@@ -436,6 +483,8 @@ export default function TaskList({
             align="center"
             className={`${thPad} ${thMeta} ${metaCol}`}
             dataTestId="task-list-col-priority"
+            dataCol="priority"
+            onColumnResize={resizeProp}
           >
             <button type="button" className={thBtn} onClick={() => onSort("priority")}>
               {t("table.priority")} <SortArrow col="priority" activeCol={sortCol} dir={sortDir} />
@@ -450,6 +499,8 @@ export default function TaskList({
             align="center"
             className={`${thPad} ${thMeta} ${metaCol}`}
             dataTestId="task-list-col-effort"
+            dataCol="effort"
+            onColumnResize={resizeProp}
           >
             <span className={thLabel}>{t("table.effort")}</span>
           </SortableColumnHeader>
@@ -462,6 +513,8 @@ export default function TaskList({
             align="center"
             className={`${thPad} ${thMeta} ${metaCol}`}
             dataTestId="task-list-col-deadline"
+            dataCol="deadline"
+            onColumnResize={resizeProp}
           >
             <button type="button" className={thBtn} onClick={() => onSort("deadline")}>
               {t("table.deadline")} <SortArrow col="deadline" activeCol={sortCol} dir={sortDir} />
@@ -476,6 +529,8 @@ export default function TaskList({
             align="center"
             className={`${thPad} ${thMeta} ${metaCol}`}
             dataTestId="task-list-col-focus"
+            dataCol="classification"
+            onColumnResize={resizeProp}
           >
             <button type="button" className={thBtn} onClick={() => onSort("classification")}>
               {t("table.classification")} <SortArrow col="classification" activeCol={sortCol} dir={sortDir} />
@@ -500,6 +555,7 @@ export default function TaskList({
           <table
             className={`w-full text-sm ${uiV2 ? "task-list-v2" : "min-w-[676px]"}`}
             data-testid="task-list"
+            style={columnWidthStyle}
           >
             <thead>
               <tr className={uiV2 ? "bg-transparent" : "border-b border-zinc-200 dark:border-slate-700 bg-zinc-50/80 dark:bg-slate-800/80"}>
