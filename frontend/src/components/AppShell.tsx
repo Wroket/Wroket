@@ -794,17 +794,17 @@ export default function AppShell({ children }: AppShellProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-zinc-100 dark:bg-slate-950">
+      <div className="app-wash min-h-screen flex items-center justify-center">
         <span className="text-zinc-400 dark:text-slate-500 text-sm">{t("loading")}</span>
       </div>
     );
   }
 
   return (
-    <div className={`min-h-screen w-full min-w-0 max-w-full flex flex-col overflow-x-clip transition-colors [--app-mobile-header:4.5rem] ${
+    <div className={`app-wash min-h-screen w-full min-w-0 max-w-full flex flex-col overflow-x-clip transition-colors [--app-mobile-header:4.5rem] ${
       uiV2
         ? "ui-v2 ui-v2-shell"
-        : "bg-zinc-100 dark:bg-slate-950"
+        : ""
     }`}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-[200] focus:top-2 focus:left-2 focus:rounded focus:bg-slate-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white">
         {t("a11y.skipToContent")}

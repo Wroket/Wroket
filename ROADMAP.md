@@ -13,7 +13,7 @@
 | **P1** | Revenus & adoption pro | **Monétisation & Plan System** — plans Free/Pro/Team + Stripe + page `/pricing` ; **Sécurité & Auth** + **À l’étude** — OAuth Microsoft / SSO ; **Outlook / Microsoft 365** (Graph) dans les calendriers externes |
 | **P2** | Usage quotidien & différenciation | **Expérience utilisateur** — Ma semaine ✓, templates tâches ✓, alertes navigateur ✓, PWA ✓, Web Push ✓ (Android + desktop §I-bis Windows/Mac validé 2026-11-13) ; reste liens partageables, a11y ; **Acquisition Notion** — import ZIP gratuit (capacité = statut compte) |
 | **P3** | Intégrations & profondeur | **Slack+** Lots 1–4 + ops E2E ; **Teams+ / Chat+ / Discord+** ops validés (stores différés) ; **MCP** gate **go** (2026-11-13) ; Features Notion/Monday MVP acquisition aboutis |
-| **P4** | Business / scale | **Fonctionnalités Premium** — time tracking ✓, custom fields ✓, automation ✓, client portal ✓, OKR ✓, analytics ✓ ; **IA intégrée Phase 2 ✓** ; reste API OpenAPI / Gryzzly-like / Phase 3 orchestrateur |
+| **P4** | Business / scale | **Fonctionnalités Premium** — time tracking ✓, custom fields ✓, automation ✓, client portal ✓, OKR ✓, analytics ✓ ; **IA intégrée Phase 2 ✓** ; **timesheet équipe + rollup = sprint** ; reste API OpenAPI / Gryzzly-like / Phase 3 orchestrateur |
 
 **P0 — terminé** : monitoring, 2FA TOTP, **E2E prod validé (2026-06-07)** — voir section Retour E2E. **P1 ~95 %** : billing/gating/pricing + polish Abonnement livrés ; Microsoft Outlook + Teams quasi terminés ; **Error UX Standard** livré ; **Todo Persistence pack validé E2E** ; **Stripe Checkout en pause** (prérequis ops/MCP **levés** 2026-11-13 — reprise = décision produit). **P2 largement livré** : PWA + Web Push ; Gantt interactif ; UI V2 permanente ; Path-to-9 first-slot / projets / données / transversal **9/10**. **P3 Slack+** : Lots 1–4 + ops E2E ; **Teams+ / Google Chat+ / Discord+** ops validés propriétaire (**2026-11-13**, stores publics différés). **IA agentique** : MCP **gate go** (**2026-11-13**) + Assist Phase 2 **livrée** (**2026-11-14**) + guides utilisateur MCP. **Sécu 2026-11-14** : audit npm 0 high/critical + ACL cross-user Assist/share/MCP.
 
@@ -21,17 +21,17 @@
 
 ### Trois priorités produit (arbitrage 2026-06-15)
 
-Exécution priorisée : ~~finaliser Slack+ / canaux~~ + ~~gate MCP~~ + ~~Path-to-9 cold paths~~ + ~~Assist Phase 2~~ + ~~Secu/docs~~ + ~~OAuth Google Agenda~~ → **Stripe Checkout (décision)** + Phase 3 IA / Gryzzly si traction.
+Exécution priorisée : ~~finaliser Slack+ / canaux~~ + ~~gate MCP~~ + ~~Path-to-9 cold paths~~ + ~~Assist Phase 2~~ + ~~Secu/docs~~ + ~~OAuth Google Agenda~~ → **Timesheet équipe + rollup (MVP)** → Stripe Checkout (décision, toujours en pause) + Phase 3 IA / Gryzzly si traction.
 
 | Priorité | Focus | Statut | Prochain livrable |
 |----------|--------|--------|-------------------|
 | **A — Slack+ & canaux** | Webhook+ → OAuth → actions → PMO digests | **Ops validés** (Slack/Teams/Chat/Discord) 2026-11-13 | Stores publics = différé ; bot time MVP **livré** ; Gryzzly-like = Later |
 | **B — IA agentique** | Wroket connectable + Assist in-app | MCP **go** + Assist **livré** 2026-11-14 | Phase 3 orchestrateur (Later) ; usage MCP terrain |
-| **C — PMO** | Consolidation Mes projets | Lots 1–4 + Path-to-9 **9/10** + Assist comité | Collab notes CRDT (Later) ; polish steering |
+| **C — PMO** | Consolidation Mes projets | Lots 1–4 + Path-to-9 **9/10** + Assist comité | **Timesheet équipe + rollup (sprint)** ; Collab notes CRDT (Later) |
 
 **Décisions produit associées :**
 - **Slack+ / Teams+ / Google Chat+** : connexions **SaaS multi-clients** — chaque client Small teams+ connecte **son** workspace / org M365 / Google Workspace ; ops Wroket = une app partagée par canal ([`docs/chat-integrations-clients.md`](docs/chat-integrations-clients.md)). **Priorité 2026-11-08** : Slack → Teams sideload/deep link → Chat privé → Discord P3 ; bot Teams Azure = **Client unique** (contrainte) + Entra multilocataire ; stores publics différés ([`docs/chat-channel-priority.md`](docs/chat-channel-priority.md)).
-- **Bot time tracking** : **MVP + boutons Slack livrés** (2026-11-13/14) — [`docs/time-tracking-bot.md`](docs/time-tracking-bot.md). **Gryzzly-like** (budgets / CIR / rappels 1:1) = **Later** (voir ci-dessous), pas dans le MVP bot.
+- **Bot time tracking** : **MVP + boutons Slack livrés** (2026-11-13/14) — [`docs/time-tracking-bot.md`](docs/time-tracking-bot.md). **Timesheet équipe + rollup sites** = **sprint actuel** (MVP reporting multi-personnes / client-sites, sans TJM) — prioritaire vs Stripe / Chrome ops. **Gryzzly-like** (budgets / CIR / rappels 1:1) = **Later**, pas dans le MVP bot ni le MVP timesheet.
 - **Notion-Like** et **Monday-Like** sont considérés **aboutis en MVP acquisition** pour le besoin actuel.
 - **Import Notion ZIP** et imports **CSV** supplémentaires Notion/Monday sont **dépriorisés**.
 - **E2E Gantt §G.12** est considéré validé.
@@ -51,7 +51,9 @@ Exécution priorisée : ~~finaliser Slack+ / canaux~~ + ~~gate MCP~~ + ~~Path-to
 10. ~~**IA intégrée Phase 2 (Assist PMO)**~~ — **Livré 2026-11-14** : `AssistPmoPanel` + `/assist/*` + slash ; doc [`docs/assist-pmo-commands.md`](docs/assist-pmo-commands.md).
 11. ~~**Secu → E2E → Doc utilisateurs**~~ — **Livré 2026-11-14** : audit npm ([`docs/npm-audit-triage.md`](docs/npm-audit-triage.md)), ACL vitest cross-user, Path-to-9 + `assist.smoke` verts, index [`docs/user-guides/`](docs/user-guides/README.md) + PageHelp.
 12. ~~**OAuth Google Agenda — review**~~ — **Approuvé Google 2026-11-15** (`calendar.readonly` + `calendar.events`, projet `846885741813`). Pack [`docs/google-oauth-verification.md`](docs/google-oauth-verification.md). Residual : smoke reconnect Agenda sans bandeau unverified.
-13. **P1 reprise (pause)** : Stripe Checkout self-service — prérequis ops/MCP **OK** ; ouvrir sur décision produit. *Pas de plan Cursor actif — décision produit puis nouvel item / plan si besoin.*
+13. **Timesheet équipe + rollup sites (MVP)** — **Sprint actuel** (décision 2026-12-03) : prioritaire vs Stripe. Voir item **Next** détaillé (personnes + période + rollup sous-projets ; hors TJM/CA). *Plan d’exécution à ouvrir au kickoff.*
+14. **P1 reprise (pause)** : Stripe Checkout self-service — prérequis ops/MCP **OK** ; ouvrir **après** le MVP timesheet (ou décision produit explicite). *Pas de plan Cursor actif.*
+15. **Extension Chrome (ops)** — Code MVP prêt ; listing CWS unlisted + smoke = **après** timesheet sauf opportunité distribution urgente.
 
 Les cases `[ ]` des sections thématiques restent la **source de vérité**.
 
@@ -85,7 +87,9 @@ Les cases `[ ]` des sections thématiques restent la **source de vérité**.
 
 ### Now (0-6 semaines)
 
-0z. **Persistance zéro-perte (data-safety)** — **Lot A+B livrés 2026-11-14** : stop delete-by-diff `todos_v2` (`syncOwnerTodosV2` upsert-only + `deleteTodosV2ByIds`) ; reloaders multi-instance + dirty guard ; doc [`docs/persistence-invariants.md`](docs/persistence-invariants.md). **Lot C** (doc-par-entité sessions/users/…) = Next. Prioritaire vs Chrome / Gryzzly.
+0y. ~~**UX — fond Données, vides, Notes attachments, liens**~~ — **Livré 2026-12-12** : `.app-wash` (vert→clair + dark, halos desktop) sur AppShell / login / share ; EmptyState compact Teams « Par membre » ; PJ Notes fiables (MIME zip Windows, 422 taille, SoftLock Free, multi séquentiel, cap 10/5 si note liée, trombone toolbar, `isOwnNote`) ; TipTap Link StarterKit + CSS `.note-doc-body a` (TextZone : sanitize href seulement, pas d’autolink).
+
+0z. **Persistance zéro-perte (data-safety)** — **Lot A+B livrés 2026-11-14** : stop delete-by-diff `todos_v2` (`syncOwnerTodosV2` upsert-only + `deleteTodosV2ByIds`) ; reloaders multi-instance + dirty guard ; doc [`docs/persistence-invariants.md`](docs/persistence-invariants.md). **Lot C** (doc-par-entité sessions/users/…) = Next. **Timesheet équipe** passe devant Chrome / Gryzzly ; Lot C reste hors sprint timesheet sauf risque data bloquant.
 0. ~~**Lot local à stabiliser (2026-08)**~~ — **Fait** (2026-08-07) : UI V2 + créneaux intelligents + colonnes TaskList + polish tags méta sur `main`.
 0b. ~~**UX Path to 9**~~ — **9/10 e2e 2026-11-13** (5/5 cold paths Free `first-slot.path-to-9` : TaskList / Radar / `?schedule=` desktop + mobile). SoftLock/Early Bird CTAs en place. Checklist : [`docs/cold-path-first-slot.md`](docs/cold-path-first-slot.md).
 0c. ~~**UX Projets Path to 9**~~ — **9/10 terrain 2026-11-13** (Board/Kanban/Gantt SlotPicker+book ; move owner). Residual : collab notes CRDT (Later). Checklist : [`docs/cold-path-projects.md`](docs/cold-path-projects.md).
@@ -120,18 +124,27 @@ Les cases `[ ]` des sections thématiques restent la **source de vérité**.
 - [x] **PMO ciblé** : liens partageables lecture seule (projet) + portfolio équipe (`/teams/portfolio`) — livrés. Client Portal = Later (déjà [x]). Voir [docs/pmo-audit-mes-projets.md](docs/pmo-audit-mes-projets.md).
 - [x] **PMO Mes projets — consolidation + hardening (2026-11-09)** — Audit live A–C ; Lots 1–4. **Path-to-9 Projets 9/10** + digests PMO (**2026-11-13**) — [`docs/cold-path-projects.md`](docs/cold-path-projects.md).
 - [x] **Secu npm + ACL Assist/share/MCP** — Passe 2026-11-14 ([`docs/npm-audit-triage.md`](docs/npm-audit-triage.md), `aclCrossUser.test.ts`).
-- [ ] **P1 (reprise, en pause)** : Stripe Checkout self-service — prérequis ops/MCP OK ; attendre décision produit.
+- [ ] **P1 (reprise, en pause)** : Stripe Checkout self-service — prérequis ops/MCP OK ; **après** MVP timesheet (sauf décision produit contraire).
 - [x] **OAuth Google Agenda — vérification** — **Approuvé Google 2026-11-15** (`calendar.readonly` + `calendar.events`). Residual : smoke reconnect sans bandeau unverified — [`docs/google-oauth-verification.md`](docs/google-oauth-verification.md).
-- [ ] **Extension Chrome MVP — clipper** — Code MVP 2026-11-14 : auth PKCE `kind=extension`, `/ext/v1`, `source` UI, `/extension/connect`, Settings Navigateurs, MV3 `extensions/chrome`. **Reste ops** : compte CWS `team@wroket.com` + listing **unlisted** + smoke 5 profils. Doc : [`docs/chrome-extension.md`](docs/chrome-extension.md).
+- [ ] **Extension Chrome MVP — clipper** — Code MVP 2026-11-14 : auth PKCE `kind=extension`, `/ext/v1`, `source` UI, `/extension/connect`, Settings Navigateurs, MV3 `extensions/chrome`. **Reste ops** : compte CWS `team@wroket.com` + listing **unlisted** + smoke 5 profils — **après** timesheet sauf urgence distribution. Doc : [`docs/chrome-extension.md`](docs/chrome-extension.md).
 - [x] **Sunset UI V1** — V2 permanente (2026-08-09) ; toggle Settings retiré.
 - [x] **Auth recovery — marque Wroket** — forgot / reset / verify-email alignés sur `WroketMark` (2026-11-14).
 - [x] **Bases — collab multi-user** — Livré 2026-11-15 : ACL RO|RW calquée notes, présence cellule `{ rowId, columnId }` + highlight, LWW PATCH + modale conflit (`ROW_CONFLICT`). **Pas** de CRDT grille. Spec : [`docs/donnees-notion-v1.md`](docs/donnees-notion-v1.md).
 - [x] **Notifs partage notes/bases + historique 5 versions** — Livré 2026-11-15 : `note_shared` / `database_shared` ; anneau 5 snapshots horodatés (save contenu) + restore ; soft-delete archive inchangé.
+- [ ] **Timesheet équipe + rollup sites (MVP)** — **Sprint actuel** (priorité 2026-12-03). Besoin user test consulting (Excel / Mistral) : voir **ses** temps et ceux du **collègue**, cumuler par **client / site**. SoftLock Small+ (même entitlement time tracking). Spec courte ci-dessous ; **pas** Gryzzly / TJM / CA.
+  - **Setup attendu** : équipe Wroket (2+ membres) ; 1 projet parent « client / groupe » + sous-projets = sites (ex. Almaviva → Arago / Turin / Evry) ; saisie via chrono / manuel / bot déjà livrés.
+  - **MVP in** :
+    1. Timesheet projet : affichage **par personne** (nom/email) + filtre membre + total période ; période **semaine / mois** (pas seulement −7 j UTC) ; export CSV enrichi (`user`, `project`, minutes ; jours affichés en dérivé `minutes/480` côté UI uniquement).
+    2. **Rollup parent** : sur un projet racine, option « Inclure sous-projets » → somme des sessions des enfants (ACL : `canAccessProject` sur parent + enfants accessibles).
+    3. Découvrabilité légère : empty-state / hint « créez des sous-projets pour les sites » + copy i18n (groupe / sites) sans nouveau type « dossier ».
+  - **MVP out** : TJM, jours facturés ≠ travaillés, CA, budgets CIR, grille Excel empilée, saisie directe sans todo, dossiers, nesting > 1 niveau, rappels 1:1 (→ Gryzzly-like Later).
+  - **Critère done** : 2 users sur 2–3 sites sous un parent → totaux personne × site + total client + CSV exploitable ; E2E smoke ACL (membre hors projet ne voit pas les sessions).
+  - **Fichiers d’ancrage** : [`ProjectTimesheetPanel.tsx`](frontend/src/components/ProjectTimesheetPanel.tsx), [`timeSessionService.ts`](backend/src/services/timeSessionService.ts) (`buildTimesheetForTodos`, `memberUserId`), [`getProjectTimesheet`](backend/src/controllers/projectController.ts).
 
 ### Later (12+ semaines)
 
 - [x] **Bot time tracking (slash)** — MVP livré 2026-11-13 + boutons sélection Slack 2026-11-14 — [`docs/time-tracking-bot.md`](docs/time-tracking-bot.md)
-- [ ] **Gryzzly-like (time tracking chat avancé)** — Au-delà du MVP bot : rappels quotidiens 1:1 « as-tu loggé ? », éventuellement budgets / CIR / rentabilité. **Prérequis** : traction réelle du MVP (`start`/`stop`/`log` + boutons). **Pas** un clone produit Gryzzly tant que le cœur Wroket reste tâches+agenda+projets. Spec de cadrage : [`docs/time-tracking-bot.md`](docs/time-tracking-bot.md).
+- [ ] **Gryzzly-like (time tracking chat avancé)** — Au-delà du MVP bot **et** du MVP timesheet équipe : rappels quotidiens 1:1 « as-tu loggé ? », éventuellement budgets / CIR / rentabilité / TJM. **Prérequis** : traction timesheet équipe + bot (`start`/`stop`/`log`). **Pas** un clone produit Gryzzly tant que le cœur Wroket reste tâches+agenda+projets. Spec de cadrage : [`docs/time-tracking-bot.md`](docs/time-tracking-bot.md).
 - [x] **Client Portal** — Vue externe structurée pour parties prenantes (clients, managers) : espace multi-projets, progression / jalons / commentaires filtrés, invité read-only optionnel, au-delà du lien token `/share/project/:token`. Spec PMO : [`docs/project-roadmap-pmo.md`](docs/project-roadmap-pmo.md) §6.1.
 - ~~IA intégrée minimale (Phase 2)~~ — **Livré 2026-11-14** ([`docs/assist-pmo-commands.md`](docs/assist-pmo-commands.md)).
 - Notes collaboratives — Awareness/WS sub-200ms ; diagrammes CRDT ; multi-writer équipe.
@@ -539,7 +552,8 @@ Rendre l'app plus lisible, cohérente et rapide à utiliser, en priorisant les p
 
 - [x] **Time tracking** — Chronomètre intégré par tâche, timesheet projet (semaine) + export CSV, SoftLock Small+
 - [x] **Time tracking via bot chat (MVP)** — slash + boutons Slack Start/+15 — [`docs/time-tracking-bot.md`](docs/time-tracking-bot.md)
-- [ ] **Gryzzly-like** — rappels 1:1, budgets/CIR/rentabilité (Later, si traction MVP) — voir Later ci-dessus
+- [ ] **Timesheet équipe + rollup sites (MVP)** — Multi-personnes + cumul parent/sous-projets (sites) ; période semaine/mois ; **sans** TJM/CA — détail **Next** ci-dessus
+- [ ] **Gryzzly-like** — rappels 1:1, budgets/CIR/rentabilité/TJM (Later, si traction timesheet équipe + bot) — voir Later ci-dessus
 - [x] **Analytics & Reporting** — Dashboard équipe : KPIs + 3 charts (vélocité, membres, complétion projets) SoftLock Large+
 - [x] **Capacity planning** — Vue charge estimée / trackée par membre (`/teams/capacity`), alerte surcharge
 - [x] **Automation rules** — Builder if/then (create/complete → tag/priority/assign) + recettes overdue existantes

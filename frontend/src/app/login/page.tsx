@@ -247,7 +247,7 @@ export default function LoginPage() {
           ? t("login.twoFactorHintEmail")
           : t("login.twoFactorHint");
     return (
-      <div className="min-h-screen flex items-center justify-center bg-zinc-50 dark:bg-slate-950 transition-colors">
+      <div className="app-wash min-h-screen flex items-center justify-center transition-colors">
         {darkToggleButton}
         <div className="w-full max-w-md bg-white dark:bg-slate-900 shadow-lg rounded-2xl px-8 py-10 border border-transparent dark:border-slate-700">
           <div className="mb-6">
@@ -325,7 +325,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-50 dark:bg-slate-950 transition-colors">
+    <div className="app-wash min-h-screen flex items-center justify-center transition-colors">
       {darkToggleButton}
 
       <div className="w-full max-w-md bg-white dark:bg-slate-900 shadow-lg rounded-2xl px-8 py-10 border border-transparent dark:border-slate-700">

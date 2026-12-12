@@ -10,6 +10,7 @@ import type { NotePresencePeer } from "@/hooks/useNoteLiveCollab";
 import type { NoteBlock, NoteDiagramEdge, NoteDiagramNode } from "@/lib/api/notes";
 import type { Project } from "@/lib/api/projects";
 import { diagramFromBlock, newBlockId } from "@/lib/noteBlocks";
+import { sanitizeNoteHtmlLinks } from "@/lib/sanitizeNoteHtmlLinks";
 
 interface NoteDocumentProps {
   noteId: string;
@@ -241,7 +242,9 @@ function TextZone({
   useEffect(() => {
     const element = localRef.current;
     if (!element || document.activeElement === element) return;
-    if (element.innerHTML !== html) element.innerHTML = html || "";
+    // TextZone has no TipTap autolink — only sanitize existing hrefs.
+    const safe = sanitizeNoteHtmlLinks(html || "");
+    if (element.innerHTML !== safe) element.innerHTML = safe;
   }, [html]);
   return (
     <div
@@ -258,7 +261,10 @@ function TextZone({
         if (localRef.current && editorRef) editorRef.current = localRef.current;
         onFocus();
       }}
-      onInput={() => { if (localRef.current) onChange(localRef.current.innerHTML); }}
+      onInput={() => {
+        if (!localRef.current) return;
+        onChange(sanitizeNoteHtmlLinks(localRef.current.innerHTML));
+      }}
       data-placeholder={readOnly ? "" : placeholder}
       className={`note-doc-body w-full min-h-[8rem] text-[16px] sm:text-[17px] text-zinc-800 dark:text-slate-200 bg-transparent border-none outline-none leading-7 empty:before:content-[attr(data-placeholder)] empty:before:text-zinc-300 dark:empty:before:text-slate-600 empty:before:pointer-events-none [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-6 [&_h2]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:my-2 [&_p]:my-2 ${
         readOnly ? "cursor-default" : ""

@@ -24,6 +24,8 @@ import {
   syncOneScheduledSlotToCalendar,
 } from "@/lib/api";
 import { broadcastResourceChange } from "@/lib/useResourceSync";
+import { MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_TASK } from "@/lib/attachmentAccept";
+import { takeUpToCapacity, uploadSequentially } from "@/lib/uploadQueue";
 import type {
   Comment,
   Collaborator,
@@ -339,18 +341,33 @@ export default function TaskEditModal({
   };
 
   const handleAttachmentFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const list = e.target.files;
     e.target.value = "";
-    if (!file) return;
-    const max = 5 * 1024 * 1024;
-    if (file.size > max) {
+    if (!list?.length) return;
+    const remaining = Math.max(0, MAX_ATTACHMENTS_PER_TASK - attachments.length);
+    if (remaining <= 0) {
+      toast.error(t("notes.attachMaxReached"));
+      return;
+    }
+    const { selected, overflow } = takeUpToCapacity(list, remaining);
+    const toUpload = selected.filter((f) => f.size <= MAX_ATTACHMENT_BYTES);
+    if (toUpload.length === 0) {
       toast.error(t("edit.maxSize"));
       return;
     }
     setAttachmentUploading(true);
     try {
-      const att = await uploadAttachment(todo.id, file);
-      setAttachments((prev) => [...prev, att]);
+      const { results, errors } = await uploadSequentially(toUpload, (file) =>
+        uploadAttachment(todo.id, file),
+      );
+      if (results.length) setAttachments((prev) => [...prev, ...results]);
+      if (overflow > 0 || errors.length > 0) {
+        toast.error(
+          t("notes.attachPartialError")
+            .replace("{{ok}}", String(results.length))
+            .replace("{{fail}}", String(errors.length + overflow)),
+        );
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("toast.updateError"));
     } finally {

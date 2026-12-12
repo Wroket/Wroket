@@ -387,9 +387,10 @@ export default function TaskEditAdvancedZone({
               <input
                 ref={attachmentInputRef}
                 type="file"
+                multiple
                 className="sr-only"
                 onChange={onAttachmentFile}
-                accept="image/*,application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip,.json,image/*,application/pdf,application/zip,application/x-zip-compressed"
                 disabled={attachmentUploading || freeTierContentLocks}
               />
               <button

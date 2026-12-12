@@ -1,4 +1,4 @@
-import { throwApiError } from "@/lib/apiErrors";
+import { ApiClientError, parseApiErrorFromBody, throwApiError } from "@/lib/apiErrors";
 import { API_BASE_URL } from "./core";
 import type { ClipSource } from "./clipSource";
 import type { Todo } from "./todos";
@@ -338,12 +338,17 @@ export async function uploadNoteAttachment(
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve(JSON.parse(xhr.responseText));
-      } else {
-        const msg = (() => { try { return JSON.parse(xhr.responseText)?.message; } catch { return null; } })();
-        reject(new Error(msg ?? "Erreur lors de l'upload"));
+        return;
       }
+      let body: unknown = null;
+      try {
+        body = JSON.parse(xhr.responseText);
+      } catch {
+        body = null;
+      }
+      reject(parseApiErrorFromBody(body, xhr.status, "notes.attachError"));
     };
-    xhr.onerror = () => reject(new Error("Erreur réseau"));
+    xhr.onerror = () => reject(new ApiClientError("Erreur réseau", 0));
     xhr.send(fd);
   });
 }

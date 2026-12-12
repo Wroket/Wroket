@@ -1589,12 +1589,29 @@ const translations = {
   "notes.attachments": { fr: "Pièces jointes", en: "Attachments" },
   "notes.attachUpload": { fr: "Ajouter", en: "Add" },
   "notes.attachUploading": { fr: "Envoi en cours…", en: "Uploading…" },
+  "notes.attachProgress": {
+    fr: "Envoi {{done}}/{{total}}…",
+    en: "Uploading {{done}}/{{total}}…",
+  },
+  "notes.attachPartialError": {
+    fr: "{{ok}} envoyé(s), {{fail}} échec(s).",
+    en: "{{ok}} uploaded, {{fail}} failed.",
+  },
+  "notes.attachCapOverflow": {
+    fr: "Capacité atteinte : {{sent}} fichier(s) envoyé(s), {{skipped}} ignoré(s).",
+    en: "Capacity reached: {{sent}} file(s) uploaded, {{skipped}} skipped.",
+  },
+  "notes.attachMaxReached": {
+    fr: "Nombre maximum de pièces jointes atteint.",
+    en: "Maximum number of attachments reached.",
+  },
   "notes.attachNone": { fr: "Aucune pièce jointe", en: "No attachments" },
   "notes.attachDelete": { fr: "Supprimer la pièce jointe", en: "Delete attachment" },
   "notes.attachDeleteConfirm": { fr: "Supprimer cette pièce jointe ?", en: "Delete this attachment?" },
   "notes.attachError": { fr: "Erreur lors du téléversement", en: "Upload error" },
   "notes.attachFromTask": { fr: "Pièce jointe de la tâche liée", en: "Attachment from linked task" },
   "notes.attachTaskBadge": { fr: "tâche", en: "task" },
+  "notes.attachToolbar": { fr: "Pièces jointes", en: "Attachments" },
   "notes.ocr.button": { fr: "Extraire le texte d’une photo", en: "Extract text from a photo" },
   "notes.ocr.importPhoto": { fr: "Importer depuis une photo", en: "Import from photo" },
   "notes.fmtHeading": { fr: "Titre", en: "Heading" },
@@ -2043,6 +2060,14 @@ const translations = {
   "teamDash.overdue": { fr: "En retard", en: "Overdue" },
   "teamDash.dueSoon": { fr: "Échéance proche", en: "Due soon" },
   "teamDash.memberBreakdown": { fr: "Par membre", en: "By member" },
+  "teamDash.memberBreakdownEmpty": {
+    fr: "Aucune tâche assignée aux membres",
+    en: "No tasks assigned to members yet",
+  },
+  "teamDash.memberBreakdownEmptyHint": {
+    fr: "Assignez des tâches à l’équipe pour voir la répartition ici.",
+    en: "Assign tasks to the team to see the breakdown here.",
+  },
   "teamDash.tasks": { fr: "tâches", en: "tasks" },
   "teamDash.select": { fr: "Choisir une équipe", en: "Select a team" },
   "teamDash.noTasks": { fr: "Aucune tâche active", en: "No active tasks" },
@@ -4386,6 +4411,14 @@ const translations = {
   "errors.code.FREE_QUOTA_ATTACHMENTS": {
     fr: "Les pièces jointes nécessitent le palier Pro ou supérieur.",
     en: "Attachments require Pro or a higher tier.",
+  },
+  "errors.code.ATTACHMENT_TOO_LARGE": {
+    fr: "Fichier trop volumineux (max 5 Mo).",
+    en: "File too large (max 5 MB).",
+  },
+  "errors.code.ATTACHMENT_MIME_DENIED": {
+    fr: "Type de fichier non autorisé.",
+    en: "File type not allowed.",
   },
   "errors.code.IMPORT_CSV_INVALID": {
     fr: "Fichier d’import invalide. Vérifiez le format CSV et les colonnes obligatoires.",

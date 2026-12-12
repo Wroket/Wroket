@@ -71,7 +71,7 @@ export default function PortalProjectPage() {
   );
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-slate-950">
+    <div className="app-wash min-h-screen">
       <header className="border-b border-zinc-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

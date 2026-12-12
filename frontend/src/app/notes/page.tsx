@@ -54,12 +54,14 @@ function NoteCollabToolbarBridge({
   onOcr,
   onSpawnTasks,
   onDiagram,
+  onAttach,
 }: {
   contentRef: React.RefObject<HTMLDivElement | null>;
   disabled?: boolean;
   onOcr?: () => void;
   onSpawnTasks?: () => void;
   onDiagram?: () => void;
+  onAttach?: () => void;
 }) {
   const { getActiveEditor } = useNoteCollab();
   return (
@@ -70,6 +72,7 @@ function NoteCollabToolbarBridge({
       onOcr={onOcr}
       onSpawnTasks={onSpawnTasks}
       onDiagram={onDiagram}
+      onAttach={onAttach}
     />
   );
 }
@@ -797,7 +800,7 @@ function NotesPageInner() {
   return (
     <AppShell>
       {homeView === "databases" ? (
-        <div className="min-h-[calc(100vh-65px)] overflow-y-auto bg-gradient-to-b from-emerald-50/50 via-zinc-50 to-zinc-50 dark:from-slate-950 dark:via-slate-950 dark:to-slate-950">
+        <div className="min-h-[calc(100vh-65px)] overflow-y-auto">
           <DatabasesSection
             initialDatabaseId={searchParams.get("db")}
             sharedMode={searchParams.get("shared") === "1"}
@@ -805,7 +808,7 @@ function NotesPageInner() {
           />
         </div>
       ) : homeView === "tiles" ? (
-        <div className="min-h-[calc(100vh-65px)] overflow-y-auto bg-gradient-to-b from-emerald-50/50 via-zinc-50 to-zinc-50 dark:from-slate-950 dark:via-slate-950 dark:to-slate-950">
+        <div className="min-h-[calc(100vh-65px)] overflow-y-auto">
           <div className="max-w-5xl mx-auto p-4 md:p-6">
             <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
               <div>
@@ -1392,6 +1395,16 @@ function NotesPageInner() {
                   onOcr={ocrConfig?.enabled && diagramConfig?.enabled === false ? () => openOcr(null) : undefined}
                   onSpawnTasks={() => setSpawnOpen(true)}
                   onDiagram={diagramConfig?.enabled ? () => setDiagramOpen(true) : undefined}
+                  onAttach={
+                    selected && isOwnNote(selected)
+                      ? () => {
+                          document.getElementById("note-attachments-panel")?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "nearest",
+                          });
+                        }
+                      : undefined
+                  }
                 />
               )}
 
@@ -1495,7 +1508,12 @@ function NotesPageInner() {
                 <NoteAttachmentsPanel
                   noteId={selected.id}
                   todoId={selected.todoId}
-                  isOwner={selected.userId === currentUid}
+                  isOwner={isOwnNote(selected)}
+                  freeTierLocked={
+                    !!authUser &&
+                    authUser.billingPlan === "free" &&
+                    !authUser.earlyBird
+                  }
                   onExtractText={ocrConfig?.enabled && !isSharedNote ? (att) => openOcr(att) : undefined}
                   refreshKey={attachmentsRefreshKey}
                 />
@@ -1817,7 +1835,7 @@ function NotesPageInner() {
                   open={ocrOpen}
                   noteId={selected.id}
                   attachment={ocrAttachment}
-                  canAttach={selected.userId === currentUid}
+                  canAttach={isOwnNote(selected)}
                   remaining={ocrConfig.remaining}
                   onClose={closeOcr}
                   onInsert={handleOcrInsert}
@@ -1842,7 +1860,7 @@ function NotesPageInner() {
                   noteId={selected.id}
                   projects={projects}
                   defaultProjectId={selected.projectId}
-                  canAttach={selected.userId === currentUid}
+                  canAttach={isOwnNote(selected)}
                   replacesDiagram={(selected.diagram?.nodes.length ?? 0) > 0}
                   onClose={() => {
                     setDiagramOpen(false);

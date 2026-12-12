@@ -9,6 +9,7 @@ import PageHelpButton from "@/components/PageHelpButton";
 import TaskEditModal from "@/components/TaskEditModal";
 import DeleteTaskDialog from "@/components/DeleteTaskDialog";
 import { SoftLock, PlanBadge } from "@/components/SoftLock";
+import EmptyState from "@/components/EmptyState";
 import { useAuth } from "@/components/AuthContext";
 import { useToast } from "@/components/Toast";
 import {
@@ -563,6 +564,21 @@ export default function TeamDashboardPage() {
                 {t("teamDash.memberBreakdown")}
               </h2>
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-zinc-200 dark:border-slate-700 overflow-hidden">
+                {Object.keys(data.stats.byMember).length === 0 ? (
+                  <EmptyState
+                    compact
+                    title={t("teamDash.memberBreakdownEmpty")}
+                    hint={t("teamDash.memberBreakdownEmptyHint")}
+                    action={
+                      <Link
+                        href="/teams"
+                        className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                      >
+                        {t("teams.manageRosterLink")}
+                      </Link>
+                    }
+                  />
+                ) : (
                 <div className="divide-y divide-zinc-100 dark:divide-slate-800">
                   {Object.entries(data.stats.byMember).map(([email, s]) => (
                     <div key={email} className="flex items-center gap-3 px-4 py-3">
@@ -585,6 +601,7 @@ export default function TeamDashboardPage() {
                     </div>
                   ))}
                 </div>
+                )}
               </div>
             </div>
             )}

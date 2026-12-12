@@ -1,8 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
+import { SoftLockHint, PlanBadge } from "@/components/SoftLock";
 import { useLocale } from "@/lib/LocaleContext";
+import { ApiClientError } from "@/lib/apiErrors";
+import {
+  ATTACHMENT_ACCEPT,
+  MAX_ATTACHMENT_BYTES,
+  MAX_ATTACHMENTS_PER_NOTE,
+  MAX_ATTACHMENTS_PER_TASK,
+} from "@/lib/attachmentAccept";
+import { takeUpToCapacity, uploadSequentially } from "@/lib/uploadQueue";
 import {
   getNoteAttachments,
   uploadNoteAttachment,
@@ -86,6 +96,8 @@ interface NoteAttachmentsPanelProps {
   todoId?: string | null;
   /** Whether the current user owns the note (can upload / delete). */
   isOwner: boolean;
+  /** Free-tier lock (same as TaskEdit SoftLock for attachments). */
+  freeTierLocked?: boolean;
   /** When set, image attachments get an "Extract text" (OCR) action. */
   onExtractText?: (att: { id: string; name: string }) => void;
   /** Bump to reload the list after an external upload. */
@@ -133,36 +145,107 @@ function ExtractTextButton({ onClick, label }: { onClick: () => void; label: str
   );
 }
 
-export default function NoteAttachmentsPanel({ noteId, todoId, isOwner, onExtractText, refreshKey }: NoteAttachmentsPanelProps) {
+export default function NoteAttachmentsPanel({
+  noteId,
+  todoId,
+  isOwner,
+  freeTierLocked = false,
+  onExtractText,
+  refreshKey,
+}: NoteAttachmentsPanelProps) {
   const { t } = useLocale();
   const [data, setData] = useState<NoteAttachmentsResponse | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [uploadPct, setUploadPct] = useState(0);
+  const [uploadLabel, setUploadLabel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [quotaLocked, setQuotaLocked] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const locked = freeTierLocked || quotaLocked;
+  const maxCap = todoId ? MAX_ATTACHMENTS_PER_TASK : MAX_ATTACHMENTS_PER_NOTE;
 
   useEffect(() => {
     setData(null);
+    setQuotaLocked(false);
     getNoteAttachments(noteId).then(setData).catch(() => setData({ noteAttachments: [], taskAttachments: [] }));
   }, [noteId, refreshKey]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const list = e.target.files;
     e.target.value = "";
+    if (!list?.length || locked) return;
+
+    const noteAtts = data?.noteAttachments ?? [];
+    const taskAtts = data?.taskAttachments ?? [];
+    const currentCount = todoId ? taskAtts.length : noteAtts.length;
+    const remaining = Math.max(0, maxCap - currentCount);
+    if (remaining <= 0) {
+      setError(t("notes.attachMaxReached"));
+      return;
+    }
+
+    const { selected, overflow } = takeUpToCapacity(list, remaining);
+    const oversized = selected.filter((f) => f.size > MAX_ATTACHMENT_BYTES);
+    const toUpload = selected.filter((f) => f.size <= MAX_ATTACHMENT_BYTES);
+
     setError(null);
+    if (oversized.length > 0 && toUpload.length === 0) {
+      setError(t("errors.code.ATTACHMENT_TOO_LARGE"));
+      return;
+    }
+
     setUploading(true);
-    setUploadPct(0);
+    setUploadLabel(
+      t("notes.attachProgress")
+        .replace("{{done}}", "0")
+        .replace("{{total}}", String(toUpload.length)),
+    );
+
+    const { results, errors } = await uploadSequentially(
+      toUpload,
+      async (file) => uploadNoteAttachment(noteId, file),
+      (done, total) => {
+        setUploadLabel(
+          t("notes.attachProgress")
+            .replace("{{done}}", String(done))
+            .replace("{{total}}", String(total)),
+        );
+      },
+    );
+
     try {
-      await uploadNoteAttachment(noteId, file, setUploadPct);
       const fresh = await getNoteAttachments(noteId);
       setData(fresh);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("notes.attachError"));
-    } finally {
-      setUploading(false);
-      setUploadPct(0);
+    } catch {
+      /* keep previous list */
     }
+
+    const msgs: string[] = [];
+    if (overflow > 0 || oversized.length > 0) {
+      msgs.push(
+        t("notes.attachCapOverflow")
+          .replace("{{sent}}", String(results.length))
+          .replace("{{skipped}}", String(overflow + oversized.length)),
+      );
+    }
+    if (errors.length > 0) {
+      const first = errors[0]!.error;
+      if (first instanceof ApiClientError && first.code === "FREE_QUOTA_ATTACHMENTS") {
+        setQuotaLocked(true);
+        msgs.push(t("errors.code.FREE_QUOTA_ATTACHMENTS"));
+      } else if (errors.length === toUpload.length) {
+        msgs.push(first.message || t("notes.attachError"));
+      } else {
+        msgs.push(
+          t("notes.attachPartialError")
+            .replace("{{ok}}", String(results.length))
+            .replace("{{fail}}", String(errors.length)),
+        );
+      }
+    }
+    setError(msgs.length ? msgs.join(" ") : null);
+    setUploading(false);
+    setUploadLabel(null);
   };
 
   const handleDelete = async (att: NoteAttachment) => {
@@ -184,20 +267,28 @@ export default function NoteAttachmentsPanel({ noteId, todoId, isOwner, onExtrac
   }));
 
   const total = noteAtts.length + taskAtts.length;
+  const atCap = (todoId ? taskAtts.length : noteAtts.length) >= maxCap;
 
   return (
-    <div className="border-t border-zinc-100 dark:border-slate-800 px-4 sm:px-6 py-3 bg-white dark:bg-slate-900">
+    <div
+      id="note-attachments-panel"
+      className="border-t border-zinc-100 dark:border-slate-800 px-4 sm:px-6 py-3 bg-white dark:bg-slate-900"
+    >
       <div className="w-full">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-slate-500">
+      <div className="flex items-center justify-between mb-2 gap-2">
+        <span className="text-[11px] font-medium uppercase tracking-wide text-zinc-400 dark:text-slate-500 inline-flex items-center gap-2">
           {t("notes.attachments")}{total > 0 ? ` · ${total}` : ""}
+          {locked && isOwner ? <PlanBadge tier="freeQuota" /> : null}
         </span>
         {isOwner && (
           <>
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploading}
+              onClick={() => {
+                if (locked || atCap) return;
+                fileInputRef.current?.click();
+              }}
+              disabled={uploading || locked || atCap}
               className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 dark:text-slate-300 hover:bg-zinc-100 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -208,28 +299,40 @@ export default function NoteAttachmentsPanel({ noteId, todoId, isOwner, onExtrac
             <input
               ref={fileInputRef}
               type="file"
+              multiple
               className="sr-only"
-              onChange={handleFileChange}
-              accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.zip,.json"
+              onChange={(ev) => void handleFileChange(ev)}
+              accept={ATTACHMENT_ACCEPT}
+              disabled={uploading || locked}
             />
           </>
         )}
       </div>
 
+      {locked && isOwner && (
+        <SoftLockHint tier="freeQuota" hintKey="quota.free.attachmentsDisabled" className="mb-2" />
+      )}
+
       {uploading && (
         <div className="mb-2.5 rounded-md border border-zinc-200 dark:border-slate-700 bg-white/70 dark:bg-slate-800/70 p-2">
           <div className="h-1.5 bg-zinc-200 dark:bg-slate-700 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-emerald-500 dark:bg-emerald-400 rounded-full transition-all"
-              style={{ width: `${uploadPct}%` }}
-            />
+            <div className="h-full w-1/2 bg-emerald-500 dark:bg-emerald-400 rounded-full animate-pulse" />
           </div>
-          <p className="text-[10px] text-zinc-500 dark:text-slate-400 mt-1">{t("notes.attachUploading")} {uploadPct}%</p>
+          <p className="text-[10px] text-zinc-500 dark:text-slate-400 mt-1">
+            {uploadLabel ?? t("notes.attachUploading")}
+          </p>
         </div>
       )}
 
       {error && (
-        <p className="text-xs text-red-600 dark:text-red-400 mb-2 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 px-2 py-1">{error}</p>
+        <p className="text-xs text-red-600 dark:text-red-400 mb-2 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 px-2 py-1">
+          {error}{" "}
+          {quotaLocked || freeTierLocked ? (
+            <Link href="/pricing" className="font-medium underline underline-offset-2">
+              {t("settings.viewAllPlans")}
+            </Link>
+          ) : null}
+        </p>
       )}
 
       {total === 0 && !uploading && (
@@ -265,7 +368,7 @@ export default function NoteAttachmentsPanel({ noteId, todoId, isOwner, onExtrac
               {isOwner && (
                 <button
                   type="button"
-                  onClick={() => handleDelete(att)}
+                  onClick={() => void handleDelete(att)}
                   className="opacity-0 group-hover:opacity-100 text-zinc-300 hover:text-red-500 transition-all"
                   title={t("notes.attachDelete")}
                 >

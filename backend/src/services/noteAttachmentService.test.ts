@@ -147,6 +147,36 @@ describe("noteAttachmentService — access control", () => {
   });
 });
 
+describe("noteAttachmentService — MIME aliases", () => {
+  it("accepts Windows zip MIME alias", async () => {
+    const svc = await import("./noteAttachmentService");
+    const owner = uniq("owner");
+    const noteId = await seedNote(owner);
+    const result = await svc.addNoteAttachment(
+      noteId,
+      owner,
+      fakeFile("pack.zip", "PK", "application/x-zip-compressed"),
+    );
+    expect(result.attachment?.mimeType).toBe("application/zip");
+  });
+
+  it("rejects oversize with ATTACHMENT_TOO_LARGE", async () => {
+    const svc = await import("./noteAttachmentService");
+    const { UnprocessableEntityError } = await import("../utils/errors");
+    const owner = uniq("owner");
+    const noteId = await seedNote(owner);
+    const big = Buffer.alloc(5 * 1024 * 1024 + 1);
+    await expect(
+      svc.addNoteAttachment(noteId, owner, {
+        originalname: "big.txt",
+        mimetype: "text/plain",
+        size: big.length,
+        buffer: big,
+      }),
+    ).rejects.toBeInstanceOf(UnprocessableEntityError);
+  });
+});
+
 describe("noteAttachmentService — task-linked notes", () => {
   it("upload for note linked to a task delegates to task attachment service", async () => {
     const svc = await import("./noteAttachmentService");

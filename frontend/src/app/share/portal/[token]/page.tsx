@@ -43,7 +43,7 @@ export default function ClientPortalHubPage() {
   const accent = view?.branding.accentColor || undefined;
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-slate-950 text-zinc-900 dark:text-slate-100">
+    <div className="app-wash min-h-screen text-zinc-900 dark:text-slate-100">
       <header
         className="border-b border-zinc-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4"
         style={accent ? { borderBottomColor: accent } : undefined}

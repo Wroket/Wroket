@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
 import Collaboration, { isChangeOrigin } from "@tiptap/extension-collaboration";
 import Placeholder from "@tiptap/extension-placeholder";
 import type { Editor } from "@tiptap/react";
@@ -62,8 +61,20 @@ export default function TipTapCollabText({
 
   const extensions = useMemo(() => {
     const base = [
-      StarterKit.configure({ heading: { levels: [2] }, undoRedo: false }),
-      Underline,
+      StarterKit.configure({
+        heading: { levels: [2] },
+        undoRedo: false,
+        link: {
+          autolink: true,
+          linkOnPaste: true,
+          openOnClick: true,
+          defaultProtocol: "https",
+          HTMLAttributes: {
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+        },
+      }),
       Placeholder.configure({ placeholder }),
       RemoteCaretsExtension.configure({
         cursorAriaLabel: (name) => ariaLabelRef.current?.(name) ?? name,

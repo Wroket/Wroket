@@ -16,7 +16,7 @@ import path from "path";
 import type { Readable } from "stream";
 
 import { getStore, scheduleSave } from "../persistence";
-import { NotFoundError, ValidationError, PaymentRequiredError } from "../utils/errors";
+import { NotFoundError, ValidationError, PaymentRequiredError, UnprocessableEntityError } from "../utils/errors";
 import { logger } from "../utils/logger";
 import {
   addAttachment as addTaskAttachment,
@@ -28,22 +28,11 @@ import { canViewNote, getNote } from "./noteService";
 import { getTodoStoreOwnerId } from "./todoService";
 import { findUserByUid, shouldApplyFreeTierVolumeQuotas } from "./authService";
 import { FREE_QUOTA_CODE_ATTACHMENTS } from "./freeTierQuotaConstants";
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const MAX_ATTACHMENTS_PER_NOTE = 10;
-
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg", "image/png", "image/gif", "image/webp",
-  "application/pdf",
-  "text/plain", "text/csv",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "application/vnd.ms-excel",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  "application/zip",
-  "application/json",
-]);
-
+import {
+  MAX_ATTACHMENT_FILE_SIZE,
+  MAX_ATTACHMENTS_PER_NOTE,
+  normalizeAttachmentMime,
+} from "./attachmentMime";
 export interface NoteAttachment {
   id: string;
   noteId: string;
@@ -88,17 +77,22 @@ export async function addNoteAttachment(
   requestingUid: string,
   file: { originalname: string; mimetype: string; size: number; buffer: Buffer },
 ): Promise<{ attachment: NoteAttachment | null; taskAttachmentId?: string; linkedToTaskId?: string }> {
-  if (file.size > MAX_FILE_SIZE) throw new ValidationError("Fichier trop volumineux (max 5 Mo)");
-  if (!ALLOWED_MIME_TYPES.has(file.mimetype)) throw new ValidationError("Type de fichier non autorisé");
+  if (file.size > MAX_ATTACHMENT_FILE_SIZE) {
+    throw new UnprocessableEntityError("Fichier trop volumineux (max 5 Mo)", "ATTACHMENT_TOO_LARGE");
+  }
+  const mime = normalizeAttachmentMime(file.mimetype, file.originalname);
+  if (!mime) throw new ValidationError("Type de fichier non autorisé", "ATTACHMENT_MIME_DENIED");
 
   const note = getNote(requestingUid, noteId);
   if (note.userId !== requestingUid) throw new ValidationError("Seul le propriétaire de la note peut ajouter des pièces jointes");
+
+  const normalizedFile = { ...file, mimetype: mime };
 
   // If the note is linked to a task, delegate to the task attachment service.
   if (note.todoId) {
     const ownerUid = getTodoStoreOwnerId(note.todoId);
     if (!ownerUid) throw new NotFoundError("Tâche liée introuvable");
-    const taskAtt = await addTaskAttachment(note.todoId, requestingUid, ownerUid, file);
+    const taskAtt = await addTaskAttachment(note.todoId, requestingUid, ownerUid, normalizedFile);
     return { attachment: null, taskAttachmentId: taskAtt.id, linkedToTaskId: note.todoId };
   }
 
@@ -120,7 +114,7 @@ export async function addNoteAttachment(
   const storageKey = `notes/${requestingUid}/${noteId}/${id}${ext}`;
 
   const storage = __getStorage();
-  await storage.save(storageKey, file.buffer, file.mimetype);
+  await storage.save(storageKey, normalizedFile.buffer, mime);
 
   const attachment: NoteAttachment = {
     id,
@@ -128,7 +122,7 @@ export async function addNoteAttachment(
     ownerUid: requestingUid,
     originalName: file.originalname.replace(/[^\w.\-() ]/g, "_").substring(0, 255),
     storageKey,
-    mimeType: file.mimetype,
+    mimeType: mime,
     size: file.size,
     createdAt: new Date().toISOString(),
   };
@@ -259,13 +253,13 @@ export async function readNoteAttachmentForOcr(
   const own = (getNoteAttachmentStore()[noteId] ?? []).find((a) => a.id === attachmentId);
   if (own) {
     const { attachment, stream } = await openNoteAttachmentStream(noteId, attachmentId, requestingUid);
-    return { mimeType: attachment.mimeType, buffer: await readStreamCapped(stream, MAX_FILE_SIZE) };
+    return { mimeType: attachment.mimeType, buffer: await readStreamCapped(stream, MAX_ATTACHMENT_FILE_SIZE) };
   }
 
   const note = getNote(requestingUid, noteId);
   if (!note.todoId) throw new NotFoundError("Pièce jointe introuvable");
   const { attachment, stream } = await openTaskAttachmentViaNote(noteId, note.todoId, attachmentId, requestingUid);
-  return { mimeType: attachment.mimeType, buffer: await readStreamCapped(stream, MAX_FILE_SIZE) };
+  return { mimeType: attachment.mimeType, buffer: await readStreamCapped(stream, MAX_ATTACHMENT_FILE_SIZE) };
 }
 
 /**

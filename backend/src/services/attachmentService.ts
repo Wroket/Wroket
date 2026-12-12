@@ -5,27 +5,18 @@ import path from "path";
 import type { Readable } from "stream";
 
 import { getStore, scheduleSave } from "../persistence";
-import { ValidationError, NotFoundError, PaymentRequiredError } from "../utils/errors";
+import { ValidationError, NotFoundError, PaymentRequiredError, UnprocessableEntityError } from "../utils/errors";
 import { logger } from "../utils/logger";
 import { shouldApplyFreeTierVolumeQuotas } from "./authService";
 import { FREE_QUOTA_CODE_ATTACHMENTS } from "./freeTierQuotaConstants";
+import {
+  MAX_ATTACHMENT_FILE_SIZE,
+  MAX_ATTACHMENTS_PER_TASK,
+  normalizeAttachmentMime,
+} from "./attachmentMime";
 
 const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads"));
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const MAX_ATTACHMENTS_PER_TASK = 5;
 const MAX_FILENAME_LENGTH = 255;
-
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg", "image/png", "image/gif", "image/webp",
-  "application/pdf",
-  "text/plain", "text/csv",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "application/vnd.ms-excel",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  "application/zip",
-  "application/json",
-]);
 
 type StorageBackend = "gcs" | "local";
 
@@ -248,8 +239,12 @@ export async function addAttachment(
       FREE_QUOTA_CODE_ATTACHMENTS,
     );
   }
-  if (file.size > MAX_FILE_SIZE) throw new ValidationError("Fichier trop volumineux (max 5 Mo)");
-  if (!ALLOWED_MIME_TYPES.has(file.mimetype)) throw new ValidationError("Type de fichier non autorisé");
+  if (file.size > MAX_ATTACHMENT_FILE_SIZE) {
+    throw new UnprocessableEntityError("Fichier trop volumineux (max 5 Mo)", "ATTACHMENT_TOO_LARGE");
+  }
+  const mime = normalizeAttachmentMime(file.mimetype, file.originalname);
+  if (!mime) throw new ValidationError("Type de fichier non autorisé", "ATTACHMENT_MIME_DENIED");
+  file = { ...file, mimetype: mime };
 
   const store = getAttachmentStore();
   const list = store[todoId] ?? [];

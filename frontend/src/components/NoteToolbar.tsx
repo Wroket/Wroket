@@ -21,6 +21,8 @@ interface NoteToolbarProps {
   onSpawnTasks?: () => void;
   /** Import a workflow photo. */
   onDiagram?: () => void;
+  /** Scroll / focus attachments panel. */
+  onAttach?: () => void;
 }
 
 interface FormatAction {
@@ -115,6 +117,14 @@ function ScanTextIcon() {
   );
 }
 
+function PaperclipIcon() {
+  return (
+    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32" />
+    </svg>
+  );
+}
+
 function ToolbarDivider() {
   return <span className="mx-1 h-5 w-px bg-zinc-200 dark:bg-slate-700 shrink-0" aria-hidden />;
 }
@@ -126,6 +136,7 @@ export default function NoteToolbar({
   onOcr,
   onSpawnTasks,
   onDiagram,
+  onAttach,
 }: NoteToolbarProps) {
   const { t } = useLocale();
   const [active, setActive] = useState<Record<string, boolean>>({});
@@ -246,7 +257,19 @@ export default function NoteToolbar({
       <div className="flex items-center gap-0.5">{renderGroup(styleActions)}</div>
       <ToolbarDivider />
       <div className="flex items-center gap-0.5">{renderGroup(structureActions)}</div>
-      {(onOcr || onSpawnTasks || onDiagram) && <ToolbarDivider />}
+      {(onOcr || onSpawnTasks || onDiagram || onAttach) && <ToolbarDivider />}
+      {onAttach && (
+        <button
+          type="button"
+          title={t("notes.attachToolbar")}
+          aria-label={t("notes.attachToolbar")}
+          disabled={disabled}
+          onClick={onAttach}
+          className={`${btnBaseCls}`}
+        >
+          <PaperclipIcon />
+        </button>
+      )}
       {onDiagram && (
         <button
           type="button"

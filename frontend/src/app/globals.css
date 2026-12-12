@@ -142,18 +142,80 @@ html.dark.ui-v2 {
   --app-muted: #8b9bb0;
 }
 
-/** Shell page wash: faint emerald + indigo (Dual wash). */
-html.ui-v2 .ui-v2-shell {
-  background-color: var(--app-page);
-  background-image:
-    radial-gradient(ellipse 85% 55% at 0% -10%, rgb(16 185 129 / 0.07), transparent 55%),
-    radial-gradient(ellipse 75% 50% at 100% -10%, rgb(79 70 229 / 0.06), transparent 55%);
+/**
+ * App wash (Données-style): emerald → light / dark base.
+ * Halos only on desktop gutters (≥1024px). Uses ::before fixed for iOS perf.
+ */
+.app-wash {
+  position: relative;
+  isolation: isolate;
+  background-color: #fafafa;
+  background-image: linear-gradient(180deg, #ecfdf5 0%, #fafafa 42%, #fafafa 100%);
 }
 
-html.dark.ui-v2 .ui-v2-shell {
-  background-image:
-    radial-gradient(ellipse 85% 55% at 0% -10%, rgb(16 185 129 / 0.09), transparent 55%),
-    radial-gradient(ellipse 75% 50% at 100% -10%, rgb(79 70 229 / 0.08), transparent 55%);
+.app-wash::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: transparent;
+}
+
+html.dark .app-wash {
+  background-color: #080d16;
+  background-image: linear-gradient(
+    180deg,
+    rgb(6 78 59 / 0.22) 0%,
+    #080d16 38%,
+    #080d16 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .app-wash::before {
+    background-image:
+      radial-gradient(ellipse 70% 50% at 0% 8%, rgb(16 185 129 / 0.1), transparent 55%),
+      radial-gradient(ellipse 65% 45% at 100% 6%, rgb(79 70 229 / 0.07), transparent 55%);
+  }
+
+  html.dark .app-wash::before {
+    background-image:
+      radial-gradient(ellipse 70% 50% at 0% 8%, rgb(16 185 129 / 0.14), transparent 55%),
+      radial-gradient(ellipse 65% 45% at 100% 6%, rgb(79 70 229 / 0.1), transparent 55%);
+  }
+}
+
+/** Shell page wash: app-wash + faint Dual wash (ui-v2). */
+html.ui-v2 .ui-v2-shell {
+  background-color: transparent;
+}
+
+html.ui-v2 .ui-v2-shell.app-wash {
+  background-color: #fafafa;
+  background-image: linear-gradient(180deg, #ecfdf5 0%, #fafafa 42%, #fafafa 100%);
+}
+
+html.dark.ui-v2 .ui-v2-shell.app-wash {
+  background-color: #080d16;
+  background-image: linear-gradient(
+    180deg,
+    rgb(6 78 59 / 0.22) 0%,
+    #080d16 38%,
+    #080d16 100%
+  );
+}
+
+/** TipTap / note body links — visible against Tailwind preflight. */
+.note-doc-body a {
+  color: #059669;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+html.dark .note-doc-body a {
+  color: #34d399;
 }
 
 html.ui-v2 .ui-v2-sidebar {
