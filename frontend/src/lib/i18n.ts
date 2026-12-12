@@ -1050,8 +1050,12 @@ const translations = {
     en: "Browsers allowed to capture pages into your tasks and notes. Disconnect a device if you do not recognize it.",
   },
   "settings.browsersInstallHint": {
-    fr: "Installer l’extension : voir la doc technique",
-    en: "Install the extension: see the technical doc",
+    fr: "Installer l’extension Chrome (lien Store) :",
+    en: "Install the Chrome extension (Store link):",
+  },
+  "settings.browsersInstallCta": {
+    fr: "Ajouter à Chrome",
+    en: "Add to Chrome",
   },
   "settings.browsersEmpty": {
     fr: "Aucun navigateur connecté pour l’instant. Ouvrez l’extension Chrome et cliquez sur Se connecter.",

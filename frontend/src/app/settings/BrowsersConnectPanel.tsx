@@ -72,8 +72,17 @@ export default function BrowsersConnectPanel() {
       <p className="text-sm text-zinc-600 dark:text-slate-300">{t("settings.browsersIntro")}</p>
       <p className="text-xs text-zinc-500 dark:text-slate-400">
         {t("settings.browsersInstallHint")}{" "}
+        <a
+          href="https://chromewebstore.google.com/detail/cigdjngllkldkiphojdcpbpdmjkkadnl"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
+        >
+          {t("settings.browsersInstallCta")}
+        </a>
+        {" · "}
         <Link href="/docs" className="text-emerald-700 dark:text-emerald-400 hover:underline">
-          docs/chrome-extension.md
+          docs
         </Link>
       </p>
 

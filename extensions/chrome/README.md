@@ -2,6 +2,14 @@
 
 MV3 extension — see [`docs/chrome-extension.md`](../../docs/chrome-extension.md).
 
+## Install (users)
+
+Chrome Web Store (**Unlisted**) :
+
+https://chromewebstore.google.com/detail/cigdjngllkldkiphojdcpbpdmjkkadnl
+
+## Local build
+
 ```bash
 npm ci
 npm run build

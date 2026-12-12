@@ -15,9 +15,22 @@ Capture a web page or selection into a **Wroket task or note**, with project / d
 
 **Forbidden:** cookie + CORS `chrome-extension://`, pasting MCP keys in the popup, `chrome.identity.getAuthToken` (Google), Gmail / `<all_urls>` / side panel in v1.
 
+## Install (Chrome Web Store)
+
+**Lien d’installation (Unlisted)** — pas dans la recherche Store ; partager ce lien :
+
+https://chromewebstore.google.com/detail/cigdjngllkldkiphojdcpbpdmjkkadnl
+
+| | |
+|--|--|
+| Item ID | `cigdjngllkldkiphojdcpbpdmjkkadnl` |
+| Nom | Wroket Clipper |
+| Visibilité | **Unlisted** (install via lien direct) |
+| Publisher | `team@wroket.com` |
+
 ## User flow
 
-1. Install (Chrome Web Store **unlisted**, then public).
+1. Install via the [Chrome Web Store link](https://chromewebstore.google.com/detail/cigdjngllkldkiphojdcpbpdmjkkadnl) (Unlisted; public listing later).
 2. Popup → **Connect** → consent on `/extension/connect` → token stored in `chrome.storage.local`.
 3. Context menu / shortcut / popup → capture task (default) or note → open / **Schedule** deep link.
 4. Settings → Integrations → **Browsers** to revoke a device.
