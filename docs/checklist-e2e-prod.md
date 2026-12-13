@@ -18,18 +18,33 @@ Checklist pas à pas pour valider les parcours critiques sur **production** apr�
 ## L. Dernier run prod
 
 | Champ | Valeur |
-
 |-------|--------|
-
 | Date | 2026-05-30 (run initial) · **re-test complet 2026-06-07** |
-
 | Commit run initial | `f233fa73` |
-
 | Décision | **GO** (re-test 2026-06-07) — parcours §A–I validés |
-
 | Bugs ouverts | Aucun bloquant — voir [ROADMAP.md](../ROADMAP.md) section « Retour E2E prod » |
-
 | Correctifs re-testés | P0 RGPD ; P1 Meet PATCH / priorité compte / Microsoft OAuth / Teams invités externes ; P2 conflit dédup ; P3 sync Archives ; P2 Ma semaine + templates + alertes navigateur ; DnD projet §G ; Outlook §D5 |
+
+### L-bis. Re-test ciblé post-audit 2026-12-13 (après deploy `main`)
+
+Durée **20–30 min**. Gate local : `npm run test:e2e` (`e2e/tests/audit-remediation.spec.ts`). **PDF comité** = Chrome desktop uniquement (hors Playwright). **Ne pas** arrêter le chrono orphelin prod sans accord.
+
+| Champ | Valeur |
+|-------|--------|
+| Date code | 2026-12-13 |
+| Décision locale | **GO** Playwright + unitaires (P0–P2 livrés) |
+| Décision prod | **En attente** re-test manuel ci-dessous |
+
+1. [ ] Anonyme : `GET https://wroket.com/sw.js` et `/manifest.webmanifest` → **200**, pas de redirect `/login`
+2. [ ] Anonyme : `GET https://wroket.com/about` → **404** (pas 302 login)
+3. [ ] Anonyme : ancien `/portal/:token` → **301** vers `/share/portal/:token` (si lien existant)
+4. [ ] François : Admin — `googleSso` ≥ 1 si compte Google ; `invitesSent` = longueur journal (pas le tableau vide vs 8)
+5. [ ] François : Assist comité — pas de lien Portal / share **expiré** dans le preview
+6. [ ] François : dashboard — aucune pastille `Invalid Date` (tâche Prioriser sans échéance → « Sans date »)
+7. [ ] Pack comité **PDF** dans Chrome desktop
+8. [ ] Chrono : bannière **Arrêter** visible si session > 24 h (ne pas stopper sans accord)
+
+**Verdict prod GO** seulement si les P0 (1–4) sont verts.
 
 ---
 

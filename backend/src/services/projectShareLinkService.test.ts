@@ -38,6 +38,14 @@ describe("projectShareLinkService", () => {
     await expect(getSharedProjectView(link.token)).rejects.toThrow();
   });
 
+  test("expired link returns not found", async () => {
+    reloadShareLinksFromStore();
+    const project = createProject("owner-2b", "o2b@test.fr", { name: "Expire test" });
+    const link = createProjectShareLink("owner-2b", "o2b@test.fr", project.id, { expiryDays: 7 });
+    link.expiresAt = "2020-01-01T00:00:00.000Z";
+    await expect(getSharedProjectView(link.token)).rejects.toThrow(/expiré|révoqué/i);
+  });
+
   test("link stores and exposes selected tabs only", async () => {
     reloadShareLinksFromStore();
     const project = createProject("owner-3", "o3@test.fr", { name: "Tabs test" });

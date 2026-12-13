@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import PageHelpButton from "@/components/PageHelpButton";
+import InfoHint from "@/components/InfoHint";
 import { useToast } from "@/components/Toast";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import {
@@ -381,8 +382,8 @@ export default function ManageCalendarsPage() {
             <p className="text-xs text-zinc-600 dark:text-slate-400 mt-2">{t("agenda.calendarReadonlyPlanHint")}</p>
           )}
           {accounts.length > 0 && (
-            <p className="text-xs text-zinc-600 dark:text-slate-400 mt-2 rounded-lg bg-zinc-50 dark:bg-slate-800/80 px-3 py-2 border border-zinc-100 dark:border-slate-700">
-              {t("agenda.multiCalHint")}
+            <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-slate-400">
+              <InfoHint>{t("agenda.multiCalHint")}</InfoHint>
             </p>
           )}
           {hasBothCalendarProviders(accounts) && preferredBookingProvider && (
@@ -650,8 +651,18 @@ export default function ManageCalendarsPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="px-4 py-4 text-center">
-                      <p className="text-xs text-zinc-400 dark:text-slate-500 italic">{t("agenda.noCalendarsAvailable")}</p>
+                    <div className="px-4 py-4 text-center space-y-3">
+                      <p className="text-xs text-zinc-500 dark:text-slate-400">{t("agenda.noCalendarsAvailable")}</p>
+                      <p className="text-xs text-zinc-500 dark:text-slate-400">{t("agenda.noCalendarsHint")}</p>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void (account.provider === "google" ? handleConnectGoogle() : handleConnectMicrosoft())
+                        }
+                        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-slate-700 px-4 text-xs font-medium text-white dark:bg-slate-600"
+                      >
+                        {t("agenda.reconnectAccount")}
+                      </button>
                     </div>
                   )}
                 </div>

@@ -10,6 +10,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import DeleteTaskDialog from "@/components/DeleteTaskDialog";
 import EisenhowerRadar from "@/components/EisenhowerRadar";
 import PageHelpButton from "@/components/PageHelpButton";
+import InfoHint from "@/components/InfoHint";
 import { ScheduledSlotBadge } from "@/components/SlotPicker";
 import PageScheduleModal from "@/components/PageScheduleModal";
 import MeetOptionsModal from "@/components/MeetOptionsModal";
@@ -1419,6 +1420,7 @@ export default function TodosPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
               </svg>
               {t("filter.panelTitle")}
+              <InfoHint>{t("filter.panelHint")}</InfoHint>
               {(filters.size > 0 || hasAdvancedFilters) && (
                 <span className="inline-flex items-center rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold px-1.5 py-0.5">
                   {filters.size + (filterProject !== null ? 1 : 0) + (filterAssignee !== null ? 1 : 0) + (filterDeadline !== "all" ? 1 : 0) + (filterTag !== null ? 1 : 0)}
@@ -1432,10 +1434,6 @@ export default function TodosPage() {
 
           {showAdvancedFilters && (
             <div className="px-3 pb-3 pt-1 border-t border-zinc-100 dark:border-slate-700/50 space-y-3">
-              <p className="text-[11px] text-zinc-400 dark:text-slate-500 leading-snug">
-                {t("filter.panelHint")}
-              </p>
-
               <div className="flex flex-wrap items-end gap-3">
                 {/* Classification */}
                 <div className="flex flex-col gap-1">

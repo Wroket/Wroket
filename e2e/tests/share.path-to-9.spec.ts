@@ -43,5 +43,11 @@ test.describe("Project share Path to 9 smoke", () => {
 
     const after = await request.get(`${apiBase}/share/project/${link.token}`);
     expect(after.status()).toBeGreaterThanOrEqual(400);
+
+    await page.goto(`/share/project/${link.token}`);
+    await expect(page.getByText(/expiré|expired|révoqué|revoked/i).first()).toBeVisible({
+      timeout: 20_000,
+    });
   });
 });
+

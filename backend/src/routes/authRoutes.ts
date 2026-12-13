@@ -37,6 +37,7 @@ import {
   listMySessions,
   revokeMySession,
   revokeMyOtherSessions,
+  localUnlockEntitlements,
 } from "../controllers/authController";
 import { globalSearch } from "../controllers/searchController";
 import { createApiKey, listApiKeys, revokeApiKey } from "../controllers/apiKeyController";
@@ -115,6 +116,7 @@ authRoutes.get("/microsoft/url", authLimiter, microsoftSsoUrl);
 authRoutes.get("/microsoft/callback", authLimiter, microsoftSsoCallback);
 authRoutes.post("/share-invite", requireAuth, authLimiter, shareInvite);
 authRoutes.get("/me", requireAuth, getMe);
+authRoutes.post("/local-unlock-entitlements", requireAuth, localUnlockEntitlements);
 authRoutes.get("/api-keys", requireAuth, requireProductAccess, listApiKeys);
 authRoutes.post("/api-keys", requireAuth, requireProductAccess, authLimiter, createApiKey);
 authRoutes.delete("/api-keys/:id", requireAuth, requireProductAccess, authLimiter, revokeApiKey);

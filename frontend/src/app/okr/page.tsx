@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import AppShell from "@/components/AppShell";
 import { SoftLock, SoftLockHint } from "@/components/SoftLock";
+import InfoHint from "@/components/InfoHint";
 import { useAuth } from "@/components/AuthContext";
 import { useToast } from "@/components/Toast";
 import { useLocale } from "@/lib/LocaleContext";
@@ -338,7 +339,9 @@ export default function OkrPage() {
 
                         {expanded && (
                           <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-slate-800 space-y-4">
-                            <p className="text-xs text-zinc-500">{t("okr.linkTasksHint")}</p>
+                            <p className="text-xs text-zinc-500 inline-flex items-center gap-1.5">
+                              <InfoHint>{t("okr.linkTasksHint")}</InfoHint>
+                            </p>
                             {o.keyResults.map((kr) => {
                               const linked = krHasLinks(kr);
                               return (

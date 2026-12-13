@@ -89,6 +89,8 @@ Les cases `[ ]` des sections thématiques restent la **source de vérité**.
 
 0y. ~~**UX — fond Données, vides, Notes attachments, liens**~~ — **Livré 2026-12-12** : `.app-wash` (vert→clair + dark, halos desktop) sur AppShell / login / share ; EmptyState compact Teams « Par membre » ; PJ Notes fiables (MIME zip Windows, 422 taille, SoftLock Free, multi séquentiel, cap 10/5 si note liée, trombone toolbar, `isOwnNote`) ; TipTap Link StarterKit + CSS `.note-doc-body a` (TextZone : sanitize href seulement, pas d’autolink).
 
+0y2. ~~**UX — InfoHint + Navigateurs Connect**~~ — **Livré 2026-12-12** : composant `InfoHint` (i + popover + `docsHref`) ; passe app des microcopies parasites (Settings / projets / notes / filtres / partage / agents…) ; SoftLock / EmptyState / toasts inchangés ; Settings Navigateurs : empty en étapes (install ≠ Connect) + bouton Actualiser ; `OAUTH_STATE_SECRET` confirmé sur `wroket-api`.
+
 0z. **Persistance zéro-perte (data-safety)** — **Lot A+B livrés 2026-11-14** : stop delete-by-diff `todos_v2` (`syncOwnerTodosV2` upsert-only + `deleteTodosV2ByIds`) ; reloaders multi-instance + dirty guard ; doc [`docs/persistence-invariants.md`](docs/persistence-invariants.md). **Lot C** (doc-par-entité sessions/users/…) = Next. **Timesheet équipe** passe devant Chrome / Gryzzly ; Lot C reste hors sprint timesheet sauf risque data bloquant.
 0. ~~**Lot local à stabiliser (2026-08)**~~ — **Fait** (2026-08-07) : UI V2 + créneaux intelligents + colonnes TaskList + polish tags méta sur `main`.
 0b. ~~**UX Path to 9**~~ — **9/10 e2e 2026-11-13** (5/5 cold paths Free `first-slot.path-to-9` : TaskList / Radar / `?schedule=` desktop + mobile). SoftLock/Early Bird CTAs en place. Checklist : [`docs/cold-path-first-slot.md`](docs/cold-path-first-slot.md).
@@ -126,7 +128,7 @@ Les cases `[ ]` des sections thématiques restent la **source de vérité**.
 - [x] **Secu npm + ACL Assist/share/MCP** — Passe 2026-11-14 ([`docs/npm-audit-triage.md`](docs/npm-audit-triage.md), `aclCrossUser.test.ts`).
 - [ ] **P1 (reprise, en pause)** : Stripe Checkout self-service — prérequis ops/MCP OK ; **après** MVP timesheet (sauf décision produit contraire).
 - [x] **OAuth Google Agenda — vérification** — **Approuvé Google 2026-11-15** (`calendar.readonly` + `calendar.events`). Residual : smoke reconnect sans bandeau unverified — [`docs/google-oauth-verification.md`](docs/google-oauth-verification.md).
-- [ ] **Extension Chrome MVP — clipper** — Code MVP 2026-11-14 ; CWS **Published - unlisted** (ID `cigdjngllkldkiphojdcpbpdmjkkadnl`, [install](https://chromewebstore.google.com/detail/cigdjngllkldkiphojdcpbpdmjkkadnl)). **Reste** : smoke 5 profils + éventuellement listing public. Doc : [`docs/chrome-extension.md`](docs/chrome-extension.md).
+- [ ] **Extension Chrome MVP — clipper** — Code MVP 2026-11-14 ; CWS **Published - unlisted** (ID `cigdjngllkldkiphojdcpbpdmjkkadnl`, [install](https://chromewebstore.google.com/detail/cigdjngllkldkiphojdcpbpdmjkkadnl)) ; Settings Connect UX (empty étapes + Actualiser) **2026-12-12**. **Reste** : smoke 5 profils + éventuellement listing public. Doc : [`docs/chrome-extension.md`](docs/chrome-extension.md).
 - [x] **Sunset UI V1** — V2 permanente (2026-08-09) ; toggle Settings retiré.
 - [x] **Auth recovery — marque Wroket** — forgot / reset / verify-email alignés sur `WroketMark` (2026-11-14).
 - [x] **Bases — collab multi-user** — Livré 2026-11-15 : ACL RO|RW calquée notes, présence cellule `{ rowId, columnId }` + highlight, LWW PATCH + modale conflit (`ROW_CONFLICT`). **Pas** de CRDT grille. Spec : [`docs/donnees-notion-v1.md`](docs/donnees-notion-v1.md).
@@ -173,6 +175,17 @@ Checklist exécutée — parcours §A–I validés. Détail : [docs/checklist-e2
 - [x] **P2 — PWA installable** — manifest + SW shell livrés 2026-06-07 ; validation install prod à faire post-deploy (`/manifest.webmanifest`, `/sw.js`)
 - [x] **P2 — Web Push (Android)** — Assignation, deep-link, redirect login ; VAPID + SW `push`/`notificationclick` (`ec1080b`, `dedd046`)
 - [x] **P2 — Web Push (desktop / multi-appareil)** — Statut par appareil, hints PWA desktop, CTA cloche → Paramètres, icône opaque, actions notif → app (`a9d0c1e` + correctifs) ; **§I-bis validé** Windows/Mac PWA (2026-11-13)
+
+### Audit qualité complet 2026-12-13 — **GO conditionnel**
+
+Passe clic + API (admin inclus) : socle tâches/agenda/projets/notes/équipes/paramètres OK. Rapport : [`docs/audit-e2e-prod-2026-12-13.md`](docs/audit-e2e-prod-2026-12-13.md). Collab 2 comptes et DnD contraintes = non croisés UI dans ce run.
+
+Rémédiation code **2026-12-13** (Playwright `e2e/tests/audit-remediation.spec.ts` + unitaires admin/share/assist) :
+
+- [x] **P0** — `sw.js` / `manifest.webmanifest` publics ; 404 authentique (`/about`) ; portail `publicUrl` `/share/portal/` + 301 `/portal` ; Admin `googleSso` / `invitesSent` ; bannière chrono orphelin (stop explicite, pas d’auto-stop).
+- [x] **P1** — libellés plans unifiés (Pricing) ; badges landing palier ; Outlook empty actionnable ; Assist filtre `expiresAt` ; compteur tâches liste = todos actifs.
+- [x] **P2** — Eisenhower i18n ; `/privacy` FR-first ; Tarifs mobile ; archives overdue seulement `active` ; notes « Détails » ; dashboard sans `Invalid Date`.
+- [ ] **Re-test prod ciblé** (post-deploy `main`, ~20–30 min) — PWA, `/about` 404, Admin stats, PDF comité Chrome, chrono orphelin : [`docs/checklist-e2e-prod.md`](docs/checklist-e2e-prod.md) §L.
 
 ## Plan exécutable d'équipe (Q2 2026)
 
@@ -424,6 +437,7 @@ Rendre l'app plus lisible, cohérente et rapide à utiliser, en priorisant les p
 - [x] **Vue Liste — colonnes réordonnables (sync profil)** — Drag des en-têtes ; persistance `taskListColumnOrder` via `PUT /auth/me` (multi-appareils).
 - [x] **Vue Liste + Bases — resize colonnes (2026-12-12)** — Poignée bord droit des en-têtes (desktop) ; largeurs en localStorage (`wroket-task-list-column-widths` / `wroket-db-column-widths:{id}`) ; DnD réordonnancement inchangé.
 - [x] **Notes — chips liens + PJ Drive/Dropbox (2026-12-12)** — Chips favicon+hostname (TipTap + TextZone) ; import pièces jointes Notes/tâches via Picker Drive (`drive.file`) et Chooser Dropbox (allowlist MIME 5 Mo) ; Docs natifs Google refusés avec message.
+- [x] **InfoHint — dépollution microcopies (2026-12-12)** — `InfoHint` (i + popover) pour limites / how-to / smoke share / MCP ; empty Navigateurs actionnable (install ≠ Connect) + Actualiser.
 - [x] **Créneaux intelligents V2** — Suggestions deadline-aware ; SlotPicker modal centré.
 - [x] **PWA (Progressive Web App)** — Installable sur l’écran d’accueil, manifest + service worker pour assets / shell ; complète le responsive existant pour un usage « app-like » sur mobile et tablette — livré 2026-06-07 (`11d77f2`).
 - [x] **Notifications push (Web Push)** — Service worker + abonnement push **par appareil** pour assignations et événements clés **hors onglet / app fermée** ; actions Accepter/Refuser (`task_assigned` → deep-link app + mutation) ; icône 512×512 opaque ; complète in-app + email + webhooks — E2E Android 2026-06-07 ; desktop §I-bis Windows/Mac **validé** 2026-11-13.

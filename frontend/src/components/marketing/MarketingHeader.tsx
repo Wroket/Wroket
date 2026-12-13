@@ -59,13 +59,13 @@ export function MarketingHeader() {
           </button>
           <Link
             href="/pricing"
-            className="hidden sm:inline-flex text-sm font-medium text-zinc-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-zinc-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors px-2"
           >
             {t("landing.navPricing")}
           </Link>
           <Link
             href="/login?mode=register"
-            className="inline-flex items-center justify-center text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg transition-colors shadow-sm whitespace-nowrap"
+            className="inline-flex min-h-11 items-center justify-center text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white px-3 sm:px-4 rounded-lg transition-colors shadow-sm whitespace-nowrap"
           >
             {t("landing.cta")}
           </Link>

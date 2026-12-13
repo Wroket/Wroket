@@ -25,6 +25,7 @@ import {
 } from "@/lib/api";
 import { useLocale } from "@/lib/LocaleContext";
 import type { TranslationKey } from "@/lib/i18n";
+import InfoHint from "@/components/InfoHint";
 
 function StatCard({ label, value, sub }: { label: string; value: number | string; sub?: string }) {
   return (
@@ -643,7 +644,9 @@ export default function AdminPage() {
                 {billingFlash.text}
               </div>
             )}
-            <p className="text-xs text-zinc-500 dark:text-slate-400">{t("admin.users.rowHint")}</p>
+            <p className="text-xs text-zinc-500 dark:text-slate-400 inline-flex items-center gap-1.5">
+              <InfoHint>{t("admin.users.rowHint")}</InfoHint>
+            </p>
             <div className="bg-white dark:bg-slate-900 rounded-xl border border-zinc-200 dark:border-slate-700 overflow-hidden overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>

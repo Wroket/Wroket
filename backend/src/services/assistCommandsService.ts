@@ -16,6 +16,7 @@ import {
 import { canAccessProject, canEditProject, getProjectById } from "./projectService";
 import {
   createProjectShareLink,
+  isLinkActive,
   listShareLinksForProject,
   type ProjectShareLink,
 } from "./projectShareLinkService";
@@ -106,7 +107,7 @@ export async function previewCommittee(
     .filter((t) => t.blockers.length > 0)
     .slice(0, 10);
 
-  const links = listShareLinksForProject(project.id).filter((l) => !l.revokedAt);
+  const links = listShareLinksForProject(project.id).filter((l) => isLinkActive(l, now));
   const activeShareLinks = links.slice(0, 5).map((l: ProjectShareLink) => ({
     id: l.id,
     token: l.token,

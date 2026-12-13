@@ -11,6 +11,7 @@ import { useToast } from "@/components/Toast";
 import { formatUserFacingError } from "@/lib/apiErrors";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import InfoHint from "@/components/InfoHint";
 import { useVisualViewportRect } from "@/hooks/useVisualViewportRect";
 import { broadcastResourceChange } from "@/lib/useResourceSync";
 
@@ -180,8 +181,9 @@ export default function CreateMenu({ fab = false }: { fab?: boolean }) {
           </>
         }
       >
-        <label className="block text-xs font-medium text-zinc-500 dark:text-slate-400 mb-1">
+        <label className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-slate-400 mb-1">
           {t("projects.name")}
+          <InfoHint>{t("uiV2.projectCreateHint")}</InfoHint>
         </label>
         <Input
           value={name}
@@ -190,7 +192,6 @@ export default function CreateMenu({ fab = false }: { fab?: boolean }) {
           autoFocus
           onKeyDown={(e) => { if (e.key === "Enter") void createProjectNow(); }}
         />
-        <p className="mt-2 text-xs text-zinc-400 dark:text-slate-500">{t("uiV2.projectCreateHint")}</p>
       </Modal>
 
       <Modal

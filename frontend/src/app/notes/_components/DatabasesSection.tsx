@@ -23,6 +23,7 @@ import { CSS } from "@dnd-kit/utilities";
 import ColumnResizeHandle from "@/components/ColumnResizeHandle";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import PageHelpButton from "@/components/PageHelpButton";
+import InfoHint from "@/components/InfoHint";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/components/AuthContext";
 import { useLocale } from "@/lib/LocaleContext";
@@ -725,12 +726,12 @@ export default function DatabasesSection({
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
             </button>
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-slate-100">
+              <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-slate-100 inline-flex items-center gap-2">
                 {sharedMode ? t("notes.databases.sharedTitle") : t("notes.databases.sectionPath")}
+                <InfoHint>
+                  {sharedMode ? t("notes.databases.sharedHint") : t("notes.databases.hint")}
+                </InfoHint>
               </h2>
-              <p className="text-sm text-zinc-500 dark:text-slate-400 mt-0.5">
-                {sharedMode ? t("notes.databases.sharedHint") : t("notes.databases.hint")}
-              </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">

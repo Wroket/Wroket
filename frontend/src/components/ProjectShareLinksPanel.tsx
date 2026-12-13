@@ -6,6 +6,7 @@ import { useLocale } from "@/lib/LocaleContext";
 import ViewportOverlay, { sheetPanelClass } from "@/components/ui/ViewportOverlay";
 import { useNarrowVisualViewport } from "@/hooks/useVisualViewportRect";
 import { useToast } from "@/components/Toast";
+import InfoHint from "@/components/InfoHint";
 import {
   ALL_SHARE_TABS,
   buildShareProjectUrl,
@@ -168,10 +169,14 @@ export default function ProjectShareLinksPanel({ projectId, canManage }: Props) 
       <div className="rounded-md border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h4 className="text-xs font-semibold text-zinc-500 dark:text-slate-400 uppercase tracking-wider">
+            <h4 className="text-xs font-semibold text-zinc-500 dark:text-slate-400 uppercase tracking-wider inline-flex items-center gap-1.5">
               {t("share.title")}
+              <InfoHint docsHref="/docs/integrations/mcp">
+                <p>{t("share.hint")}</p>
+                <p className="mt-1.5">{t("projects.shareSmokeHint")}</p>
+                <p className="mt-1.5">{t("projects.mcpSteeringHint")}</p>
+              </InfoHint>
             </h4>
-            <p className="text-xs text-zinc-500 dark:text-slate-400 mt-1">{t("share.hint")}</p>
           </div>
           <button
             type="button"
@@ -235,11 +240,11 @@ export default function ProjectShareLinksPanel({ projectId, canManage }: Props) 
           >
             <h2
               id="share-create-dialog-title"
-              className="text-lg font-semibold text-zinc-900 dark:text-slate-100"
+              className="text-lg font-semibold text-zinc-900 dark:text-slate-100 inline-flex items-center gap-1.5"
             >
               {t("share.createModalTitle")}
+              <InfoHint>{t("share.createModalHint")}</InfoHint>
             </h2>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-slate-400">{t("share.createModalHint")}</p>
 
             <div className="mt-4 space-y-3">
               <div>

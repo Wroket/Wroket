@@ -151,6 +151,8 @@ export async function create(req: AuthenticatedRequest, res: Response) {
     tags,
     sortOrder,
     preferredBookingTarget,
+    allowPastDeadline:
+      process.env.USE_LOCAL_STORE === "true" && req.body?.allowPastDeadline === true,
   });
 
   const isNew = !existingBefore;

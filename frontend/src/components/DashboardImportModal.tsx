@@ -12,6 +12,7 @@ import {
   downloadTaskImportTemplateCsv,
   downloadTaskImportTemplateJson,
 } from "@/lib/importTemplates";
+import InfoHint from "@/components/InfoHint";
 
 interface DashboardImportModalProps {
   open: boolean;
@@ -68,11 +69,16 @@ export default function DashboardImportModal({
         className={panelClass}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="dashboard-import-title" className="text-lg font-semibold text-zinc-900 dark:text-slate-100">
+        <h2
+          id="dashboard-import-title"
+          className="text-lg font-semibold text-zinc-900 dark:text-slate-100 inline-flex items-center gap-1.5"
+        >
           {t("dashboard.importModalTitle")}
+          <InfoHint>
+            <p>{t("dashboard.importModalHint")}</p>
+            <p className="mt-1.5">{t("import.templatesShortHint")}</p>
+          </InfoHint>
         </h2>
-        <p className="text-sm text-zinc-500 dark:text-slate-400 mt-1">{t("dashboard.importModalHint")}</p>
-        <p className="text-xs text-zinc-500 dark:text-slate-500 mt-2">{t("import.templatesShortHint")}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button
             type="button"

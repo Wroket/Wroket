@@ -4,8 +4,8 @@ import type { TranslationKey } from "@/lib/i18n";
 /** Product/marketing name shown to users (roadmap: Free / Pro / Team). */
 export function billingPlanMarketingKey(plan: BillingPlan | undefined): TranslationKey {
   if (plan === "free") return "settings.plan.free.marketing";
-  if (plan === "first") return "settings.plan.first.marketing";
-  if (plan === "small") return "settings.plan.small.marketing";
+  if (plan === "first") return "settings.plan.first";
+  if (plan === "small") return "settings.plan.small";
   if (plan === "large") return "settings.plan.large.marketing";
   return "settings.planUnknown";
 }

@@ -400,7 +400,7 @@ export default function ArchivedTasksPanel() {
                 </tr>
               )}
               {filteredTasks.map((todo) => {
-                const dl = deadlineLabel(todo.deadline, t);
+                const dl = deadlineLabel(todo.deadline, t, { ignoreOverdue: todo.status !== "active" });
                 const statusInfo = STATUS_STYLES[todo.status] ?? STATUS_STYLES.deleted;
                 const subtasks = todos.filter((td) => td.parentId === todo.id);
                 const pri = safePriority(todo.priority);

@@ -214,8 +214,10 @@ export async function getAllTodos(req: AuthenticatedRequest, res: Response) {
   const projects = listProjects(req.user!.uid, req.user!.email);
   const result: Record<string, unknown[]> = {};
   for (const project of projects) {
-    const todos = (await listProjectTodos(project.id)).filter((t) => !t.parentId);
-    if (todos.length > 0) result[project.id] = todos;
+    const todos = (await listProjectTodos(project.id)).filter(
+      (t) => t.status !== "deleted" && t.status !== "cancelled",
+    );
+    result[project.id] = todos;
   }
   res.status(200).json(result);
 }

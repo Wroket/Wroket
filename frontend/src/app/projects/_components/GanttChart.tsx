@@ -14,6 +14,7 @@ import {
 import { SortablePhaseContainer, SortableBoardTaskRow, SortableSubtaskList, SortableSubtaskRow } from "./DndWrappers";
 import { arrayMove } from "@dnd-kit/sortable";
 import SlotPicker from "@/components/SlotPicker";
+import InfoHint from "@/components/InfoHint";
 import type { ProjectPhase, ProjectMilestone, Todo, TranslationKey } from "./types";
 
 const COL_W = 28;
@@ -1138,9 +1139,7 @@ export default function GanttChart({
           </span>
         ) : null}
         {listSortMode === "byStartDate" ? (
-          <span className="text-[10px] text-zinc-400 dark:text-slate-500">
-            {t("gantt.sortByDatesHint")}
-          </span>
+          <InfoHint>{t("gantt.sortByDatesHint")}</InfoHint>
         ) : null}
       </div>
     ) : null;

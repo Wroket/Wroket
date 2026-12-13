@@ -48,6 +48,7 @@ export function deadlineDayDiff(deadline: string, now: Date = new Date()): numbe
 export function deadlineLabel(
   deadline: string | null,
   t: TranslationFunction,
+  options?: { ignoreOverdue?: boolean },
 ): DeadlineInfo | null {
   if (!deadline) return null;
 
@@ -56,12 +57,23 @@ export function deadlineLabel(
 
   const target = parseDeadlineToLocalDay(deadline);
 
-  if (diff < 0)
+  if (diff < 0 && !options?.ignoreOverdue)
     return {
       text: t("deadline.overdue"),
       cls: TAG_DEADLINE.overdue,
       urgent: true,
     };
+
+  if (diff < 0) {
+    return {
+      text: target.toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+      }),
+      cls: TAG_DEADLINE.far,
+      urgent: false,
+    };
+  }
 
   if (diff === 0)
     return {

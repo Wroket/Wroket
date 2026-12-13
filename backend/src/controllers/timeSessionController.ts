@@ -29,6 +29,16 @@ export async function listTodoTimeSessions(req: AuthenticatedRequest, res: Respo
   res.status(200).json({ sessions, totalMinutes, activeTimer: activeForTodo });
 }
 
+export async function getMyActiveTimer(req: AuthenticatedRequest, res: Response) {
+  const activeTimer = getActiveTimerForUser(req.user!.uid);
+  res.status(200).json({ activeTimer: activeTimer && !activeTimer.endedAt ? activeTimer : null });
+}
+
+export async function stopMyActiveTimer(req: AuthenticatedRequest, res: Response) {
+  const session = stopTimeTimer(req.user!.uid);
+  res.status(200).json(session);
+}
+
 export async function startTimer(req: AuthenticatedRequest, res: Response) {
   const todoId = req.params.id as string;
   await assertTodoAccess(req, todoId);

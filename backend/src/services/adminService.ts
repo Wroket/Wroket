@@ -71,6 +71,16 @@ export function isAdmin(email: string): boolean {
   return ADMIN_EMAILS.length > 0 && ADMIN_EMAILS.includes(email.toLowerCase());
 }
 
+/** True when the account signed in with Google SSO (explicit providers or legacy placeholder password). */
+export function userHasGoogleSso(u: Record<string, unknown>): boolean {
+  const providers = u.ssoProviders;
+  if (Array.isArray(providers) && providers.includes("google")) return true;
+  if (Array.isArray(providers) && providers.includes("microsoft") && !providers.includes("google")) {
+    return false;
+  }
+  return u.passwordUserChosen === false;
+}
+
 /** Email allowlist for admin panel and ops alert notifications. */
 export function getAdminEmails(): readonly string[] {
   return ADMIN_EMAILS;
@@ -128,8 +138,7 @@ export function getAdminStats(): AdminStats {
     const created = new Date(u.createdAt as string).getTime();
     if (created >= d7) userStats.last7d++;
     if (created >= d30) userStats.last30d++;
-    const hash = u.passwordHashB64 as string | undefined;
-    if (hash && hash.length > 80) userStats.googleSso++;
+    if (userHasGoogleSso(u)) userStats.googleSso++;
   }
 
   let taskTotal = 0, taskActive = 0, taskCompleted = 0, taskCancelled = 0, taskScheduled = 0;
@@ -150,11 +159,7 @@ export function getAdminStats(): AdminStats {
 
   const teams = Object.keys(store.teams ?? {}).length;
 
-  let invitesSent = 0;
-  const collabs = store.collaborators ?? {};
-  for (const list of Object.values(collabs)) {
-    invitesSent += (list as unknown[]).length;
-  }
+  const invitesSent = ((store.inviteLog ?? []) as unknown[]).length;
 
   // Notes count
   const noteStore = store.notes ?? {};
@@ -349,7 +354,6 @@ export function getAdminUsers(): AdminUserSummary[] {
     const userNotes = (noteStoreAll as Record<string, Record<string, unknown>>)[uid] ?? {};
     const noteCount = Object.keys(userNotes).length;
     const projectCount = projectCountByUid.get(uid) ?? 0;
-    const hash = u.passwordHashB64 as string | undefined;
     const lastLogin = lastLoginMap.get(uid);
 
     const cid = (u.stripeCustomerId as string | undefined)?.trim() ?? "";
@@ -362,7 +366,7 @@ export function getAdminUsers(): AdminUserSummary[] {
       firstName: (u.firstName as string) ?? "",
       lastName: (u.lastName as string) ?? "",
       emailVerified: !!u.emailVerified,
-      googleSso: !!(hash && hash.length > 80),
+      googleSso: userHasGoogleSso(u),
       taskCount,
       projectCount,
       noteCount,

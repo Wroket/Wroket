@@ -83,6 +83,7 @@ import { newClientEntityId } from "@/lib/newClientId";
 import { trackFunnelEvent } from "@/lib/productAnalytics";
 
 import PageHelpButton from "@/components/PageHelpButton";
+import InfoHint from "@/components/InfoHint";
 import DashboardImportModal from "@/components/DashboardImportModal";
 import TaskImportModal from "@/components/TaskImportModal";
 
@@ -1791,13 +1792,11 @@ export default function ProjectDetailView({
             className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-slate-800/80 transition-colors"
             aria-expanded={projectOrgOpen}
           >
-            <div className="min-w-0">
+            <div className="min-w-0 inline-flex items-center gap-1.5">
               <span className="text-sm font-semibold text-zinc-800 dark:text-slate-100">
                 {t("projects.settingsPanelTitle")}
               </span>
-              <p className="text-[11px] text-zinc-500 dark:text-slate-400 mt-0.5 leading-snug">
-                {t("projects.settingsPanelHint")}
-              </p>
+              <InfoHint>{t("projects.settingsPanelHint")}</InfoHint>
             </div>
             <svg
               className={`w-5 h-5 shrink-0 text-zinc-400 transition-transform ${projectOrgOpen ? "rotate-180" : ""}`}
@@ -1859,13 +1858,23 @@ export default function ProjectDetailView({
 
         {selectedProject.teamId && accessPanel && (
           <div className="bg-zinc-50/80 dark:bg-slate-800/40 rounded-md border border-zinc-200 dark:border-slate-700 p-4">
-            <h4 className="text-xs font-semibold text-zinc-500 dark:text-slate-400 uppercase tracking-wider mb-1">{t("projects.projectAccess")}</h4>
-            <p className="text-[11px] text-zinc-400 dark:text-slate-500 mb-1">{t("projects.projectAccessDesc")}</p>
-            <p className="text-[11px] text-zinc-500 dark:text-slate-400 mb-3">
-              {accessPanel.roster.length >= 2
-                ? t("projects.raciLiteHint")
-                : t("projects.raciNeedsCollab")}
-            </p>
+            <h4 className="text-xs font-semibold text-zinc-500 dark:text-slate-400 uppercase tracking-wider mb-3 inline-flex items-center gap-1.5">
+              {t("projects.projectAccess")}
+              <InfoHint>
+                {t("projects.projectAccessDesc")}
+                {accessPanel.roster.length >= 2 ? (
+                  <>
+                    {" "}
+                    {t("projects.raciLiteHint")}
+                  </>
+                ) : null}
+              </InfoHint>
+            </h4>
+            {accessPanel.roster.length < 2 ? (
+              <p className="text-[11px] text-zinc-500 dark:text-slate-400 mb-3">
+                {t("projects.raciNeedsCollab")}
+              </p>
+            ) : null}
             {accessLoading ? (
               <div className="flex justify-center py-4"><div className="w-5 h-5 border-2 border-slate-300 border-t-slate-700 rounded-full animate-spin" /></div>
             ) : (
@@ -1983,8 +1992,6 @@ export default function ProjectDetailView({
               </p>
             )}
             <ProjectShareLinksPanel projectId={selectedProject.id} canManage={canManageProject} />
-            <p className="text-[11px] text-zinc-400 dark:text-slate-500">{t("projects.shareSmokeHint")}</p>
-            <p className="text-[11px] text-zinc-400 dark:text-slate-500">{t("projects.mcpSteeringHint")}</p>
             <ProjectMilestonesPanel
               projectId={selectedProject.id}
               phases={orderedPhases}

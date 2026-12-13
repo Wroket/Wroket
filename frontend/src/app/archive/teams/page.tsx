@@ -9,6 +9,7 @@ import { useAuth } from "@/components/AuthContext";
 import { useToast } from "@/components/Toast";
 import { deleteTeamApi, getTeams, type Team } from "@/lib/api";
 import { useLocale } from "@/lib/LocaleContext";
+import InfoHint from "@/components/InfoHint";
 
 function csvCell(s: string): string {
   return `"${String(s).replace(/"/g, '""')}"`;
@@ -218,7 +219,9 @@ export default function ArchiveTeamsPage() {
             <h1 className="text-2xl font-bold text-zinc-900 dark:text-slate-100">{t("archives.teamsSection")}</h1>
             <p className="text-sm text-zinc-500 dark:text-slate-400 mt-1">{t("archives.teamsIntro")}</p>
             {ownedTeams.length > 0 && (
-              <p className="text-xs text-zinc-500 dark:text-slate-500 mt-2">{t("archives.teamsListHint")}</p>
+              <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-zinc-500 dark:text-slate-500">
+                <InfoHint>{t("archives.teamsListHint")}</InfoHint>
+              </p>
             )}
           </div>
           <div className="shrink-0 flex flex-wrap justify-end gap-2">

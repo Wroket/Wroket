@@ -17,6 +17,7 @@ import { NoteCollabProvider, useNoteCollab } from "@/components/notes/NoteCollab
 import NoteCollabPresenceBar from "@/components/notes/NoteCollabPresenceBar";
 import SpawnTasksDialog from "@/components/notes/SpawnTasksDialog";
 import PageHelpButton from "@/components/PageHelpButton";
+import InfoHint from "@/components/InfoHint";
 import { SoftLockHint, PlanBadge } from "@/components/SoftLock";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useToast } from "@/components/Toast";
@@ -1699,17 +1700,17 @@ function NotesPageInner() {
                                   ))}
                                 </select>
                                 {!!selected.shared && !!selected.teamId && (
-                                  <p className="w-full text-[11px] text-zinc-500 dark:text-slate-400">
-                                    {t("notes.shareWithReadOnlyHint")}
-                                  </p>
+                                  <InfoHint className="ml-1">{t("notes.shareWithReadOnlyHint")}</InfoHint>
                                 )}
                               </>
                             )}
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[11px] font-medium text-zinc-500 dark:text-slate-400 shrink-0">{t("notes.collaboratorShareSection")}</span>
-                            <p className="w-full text-[11px] text-zinc-400 dark:text-slate-500">{t("notes.shareExclusiveHint")}</p>
+                            <span className="text-[11px] font-medium text-zinc-500 dark:text-slate-400 shrink-0 inline-flex items-center gap-1.5">
+                              {t("notes.collaboratorShareSection")}
+                              <InfoHint>{t("notes.shareExclusiveHint")}</InfoHint>
+                            </span>
                             {selected.sharedWithEmail ? (
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <span className="text-[12px] text-zinc-700 dark:text-slate-300 bg-zinc-50 dark:bg-slate-800 border border-zinc-200 dark:border-slate-700 rounded px-1.5 py-0.5">

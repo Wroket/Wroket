@@ -571,6 +571,8 @@ interface StoredUser {
    * False for Google-only accounts that got a random placeholder hash at signup.
    */
   passwordUserChosen?: boolean;
+  /** Identity providers used to sign in (set on each SSO login). */
+  ssoProviders?: Array<"google" | "microsoft">;
   /** Email-based 2FA (no authenticator app) */
   emailOtp2faEnabled?: boolean;
   /** When false, TOTP users cannot use email OTP at login (default true = allow fallback) */
@@ -1849,6 +1851,7 @@ export function patchStripeBillingForUid(
 export function loginWithGoogle(
   profile: { email: string; firstName: string; lastName: string; timezone?: string },
   meta?: SessionCreateMeta,
+  provider: "google" | "microsoft" = "google",
 ): LoginResult {
   const email = normalizeEmail(profile.email);
   const uid = uidFromEmail(email);
@@ -1868,6 +1871,7 @@ export function loginWithGoogle(
       passwordSaltB64: saltB64,
       passwordHashB64: hashB64,
       passwordUserChosen: false,
+      ssoProviders: [provider],
       effortMinutes: DEFAULT_EFFORT_MINUTES,
       workingHours: { ...DEFAULT_WORKING_HOURS, timezone: tz },
       emailVerified: true,
@@ -1890,6 +1894,12 @@ export function loginWithGoogle(
       user.workingHours = { ...(user.workingHours ?? DEFAULT_WORKING_HOURS), timezone: tz };
       changed = true;
     }
+    const providers = new Set(user.ssoProviders ?? []);
+    if (!providers.has(provider)) {
+      providers.add(provider);
+      user.ssoProviders = [...providers];
+      changed = true;
+    }
     if (changed) persistUsers();
   }
 
@@ -1910,7 +1920,7 @@ export function loginWithMicrosoft(
   profile: { email: string; firstName: string; lastName: string; timezone?: string },
   meta?: SessionCreateMeta,
 ): LoginResult {
-  return loginWithGoogle(profile, meta);
+  return loginWithGoogle(profile, meta, "microsoft");
 }
 
 /** After password or Google pre-auth, validate TOTP and/or email OTP and open session */

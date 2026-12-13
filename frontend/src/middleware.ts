@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { isPublicPath } from "@/lib/publicPaths";
+import { isAuthenticatedAppPath, isPublicPath } from "@/lib/publicPaths";
 
 const AUTH_COOKIE = "auth_token";
 const CANONICAL_HOST = "wroket.com";
@@ -12,6 +12,13 @@ const CANONICAL_HOST = "wroket.com";
 function requestHostname(request: NextRequest): string {
   const raw = request.headers.get("host") ?? request.nextUrl.hostname ?? "";
   return raw.split(":")[0]?.toLowerCase() ?? "";
+}
+
+function originFor(request: NextRequest, host: string): string {
+  if (host === CANONICAL_HOST || host === `www.${CANONICAL_HOST}`) {
+    return `https://${host}`;
+  }
+  return request.url;
 }
 
 /**
@@ -30,28 +37,37 @@ export function middleware(request: NextRequest) {
   const host = requestHostname(request);
   const { pathname, search } = request.nextUrl;
   const pathWithSearch = pathname + search;
+  const origin = originFor(request, host);
 
   if (host === `www.${CANONICAL_HOST}`) {
     return NextResponse.redirect(new URL(pathWithSearch, `https://${CANONICAL_HOST}`), 301);
+  }
+
+  if (pathname === "/portal" || pathname.startsWith("/portal/")) {
+    const dest = pathname.replace(/^\/portal/, "/share/portal") + search;
+    return NextResponse.redirect(new URL(dest, origin), 301);
   }
 
   if (isPublicPath(pathname)) {
     return NextResponse.next();
   }
 
-  const token = request.cookies.get(AUTH_COOKIE)?.value;
-  if (!token) {
-    // Prefer public https origin on prod hosts so Cloud Run's :8080 never appears in Location.
-    const loginBase =
-      host === CANONICAL_HOST || host === `www.${CANONICAL_HOST}`
-        ? `https://${host}`
-        : request.url;
-    const login = new URL("/login", loginBase);
-    login.searchParams.set("redirect", pathWithSearch);
-    return NextResponse.redirect(login);
+  if (isAuthenticatedAppPath(pathname)) {
+    const token = request.cookies.get(AUTH_COOKIE)?.value;
+    if (!token) {
+      const login = new URL("/login", origin);
+      login.searchParams.set("redirect", pathWithSearch);
+      return NextResponse.redirect(login);
+    }
+    return NextResponse.next();
   }
 
-  return NextResponse.next();
+  // Unknown path: authentic 404 (do not mask as /login). Status is set here
+  // because a catch-all `notFound()` can still surface as 200 in Next dev.
+  return new NextResponse(
+    `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>404</title></head><body><p>404</p><h1>Page introuvable</h1><p>Cette adresse n’existe pas sur Wroket. Vérifiez le lien ou revenez à l’accueil.</p></body></html>`,
+    { status: 404, headers: { "content-type": "text/html; charset=utf-8" } },
+  );
 }
 
 export const config = {

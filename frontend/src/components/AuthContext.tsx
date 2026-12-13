@@ -2,7 +2,7 @@
 
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { getMe, logout as apiLogout, AuthMeResponse } from "@/lib/api";
-import { isPublicPath } from "@/lib/publicPaths";
+import { isAuthenticatedAppPath } from "@/lib/publicPaths";
 
 interface AuthContextType {
   user: AuthMeResponse | null;
@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(me);
     } catch {
       setUser(null);
-      if (typeof window !== "undefined" && !isPublicPath(window.location.pathname)) {
+      if (typeof window !== "undefined" && isAuthenticatedAppPath(window.location.pathname)) {
         window.location.href = "/login";
       }
     } finally {

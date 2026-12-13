@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 
 import AppShell from "@/components/AppShell";
 import PageHelpButton from "@/components/PageHelpButton";
+import InfoHint from "@/components/InfoHint";
 import TaskEditModal from "@/components/TaskEditModal";
 import DeleteTaskDialog from "@/components/DeleteTaskDialog";
 import { SoftLock, PlanBadge } from "@/components/SoftLock";
@@ -886,8 +887,9 @@ export default function TeamDashboardPage() {
             {!workspaceAdminMode && (
             <>
             <div>
-              <h2 className="text-sm font-semibold text-zinc-500 dark:text-slate-400 uppercase tracking-wide mb-3">
+              <h2 className="text-sm font-semibold text-zinc-500 dark:text-slate-400 uppercase tracking-wide mb-3 inline-flex items-center gap-1.5">
                 {t("teamDash.sharedNotes")}
+                <InfoHint>{t("teamDash.sharedNotesHint")}</InfoHint>
               </h2>
               <Link
                 href="/notes?shared=1"
@@ -899,7 +901,6 @@ export default function TeamDashboardPage() {
                   </span>
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-zinc-900 dark:text-slate-100">{t("teamDash.sharedNotes")}</p>
-                    <p className="text-xs text-zinc-500 dark:text-slate-400 truncate">{t("teamDash.sharedNotesHint")}</p>
                   </div>
                 </div>
                 <span className="text-xs font-medium text-zinc-500 dark:text-slate-400 shrink-0 tabular-nums">

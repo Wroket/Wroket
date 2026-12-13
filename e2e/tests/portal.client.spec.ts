@@ -11,6 +11,9 @@ test.describe("Client portal smoke", () => {
     await prepareFreshSession(page);
     await loginAsFreshUser(page, request);
 
+    const unlock = await request.post(`${apiBase}/auth/local-unlock-entitlements`);
+    expect(unlock.ok(), await unlock.text()).toBeTruthy();
+
     const projectName = `E2E portal ${Date.now()}`;
     const createProj = await request.post(`${apiBase}/projects`, {
       data: { name: projectName, description: "portal-smoke" },
@@ -32,8 +35,11 @@ test.describe("Client portal smoke", () => {
       createPortal.status(),
       `portal create failed: ${await createPortal.text()}`,
     ).toBe(201);
-    const portal = (await createPortal.json()) as { id: string; token: string };
+    const portal = (await createPortal.json()) as { id: string; token: string; publicUrl?: string };
     expect(portal.token).toBeTruthy();
+    expect(portal.publicUrl ?? "").toContain(`/share/portal/${portal.token}`);
+    expect(portal.publicUrl ?? "").not.toMatch(/:\/\/[^/]+\/portal\//);
+
 
     const hubRes = await request.get(`${apiBase}/share/portal/${portal.token}`);
     expect(hubRes.ok()).toBeTruthy();

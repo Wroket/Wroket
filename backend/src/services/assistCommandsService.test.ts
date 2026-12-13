@@ -9,6 +9,7 @@ import {
   previewRisks,
 } from "./assistCommandsService";
 import { createProject } from "./projectService";
+import { createProjectShareLink } from "./projectShareLinkService";
 import { createTodo, updateTodo } from "./todoService";
 
 describe("assistCommandsService", () => {
@@ -35,6 +36,20 @@ describe("assistCommandsService", () => {
     const applied = applyCommitteeShare(user.uid, user.email, project.id);
     expect(applied.link.token).toBeTruthy();
     expect(applied.publicUrl).toContain(applied.link.token);
+  });
+
+  test("previewCommittee omits expired share links", async () => {
+    const user = register({
+      email: `assist-expired-${Date.now()}@test.local`,
+      password: "password123",
+    });
+    setBillingPlanForUid(user.uid, "small");
+    const project = createProject(user.uid, user.email, { name: "Comité expiré" });
+    const link = createProjectShareLink(user.uid, user.email, project.id, { expiryDays: 7 });
+    link.expiresAt = "2020-01-01T00:00:00.000Z";
+    const preview = await previewCommittee(user.uid, user.email, project.id);
+    expect(preview.activeShareLinks.some((l) => l.token === link.token)).toBe(false);
+    expect(preview.summaryMarkdown).not.toContain(link.token);
   });
 
   test("previewPlanWeek and applyPlanWeekBooks", async () => {

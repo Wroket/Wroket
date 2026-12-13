@@ -253,6 +253,10 @@ export default function TaskEditAdvancedZone({
               </p>
               <div className="flex flex-wrap gap-2 mb-2">
                 {activeTimer ? (
+                  <>
+                    {Date.now() - new Date(activeTimer.startedAt).getTime() > 24 * 60 * 60 * 1000 && (
+                      <p className="w-full text-xs text-amber-800 dark:text-amber-200">{t("timeTracking.staleHint")}</p>
+                    )}
                   <button
                     type="button"
                     onClick={() => void onStopTimer()}
@@ -261,6 +265,7 @@ export default function TaskEditAdvancedZone({
                   >
                     {t("timeTracking.stop")}
                   </button>
+                  </>
                 ) : (
                   <button
                     type="button"

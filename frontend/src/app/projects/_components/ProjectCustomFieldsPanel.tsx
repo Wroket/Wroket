@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useLocale } from "@/lib/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { SoftLock } from "@/components/SoftLock";
+import InfoHint from "@/components/InfoHint";
 import {
   createProjectCustomFieldDef,
   deleteProjectCustomFieldDef,
@@ -77,14 +78,12 @@ export default function ProjectCustomFieldsPanel({
         tier="small"
         hintKey="projects.customFieldsPlanRequired"
         title={
-          <h4 className="text-xs font-semibold text-zinc-500 dark:text-slate-400 uppercase tracking-wider">
+          <h4 className="text-xs font-semibold text-zinc-500 dark:text-slate-400 uppercase tracking-wider inline-flex items-center gap-1.5">
             {t("projects.customFieldsTitle")}
+            <InfoHint>{t("projects.customFieldsHint")}</InfoHint>
           </h4>
         }
       >
-        <p className="text-[11px] text-zinc-500 dark:text-slate-400 mb-3 leading-snug">
-          {t("projects.customFieldsHint")}
-        </p>
         {sorted.length > 0 && (
           <ul className="space-y-1 mb-3">
             {sorted.map((f) => (

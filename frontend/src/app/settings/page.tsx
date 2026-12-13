@@ -8,6 +8,7 @@ import AppShell from "@/components/AppShell";
 import EarlyBirdBadge from "@/components/EarlyBirdBadge";
 import { useAuth } from "@/components/AuthContext";
 import PageHelpButton from "@/components/PageHelpButton";
+import InfoHint from "@/components/InfoHint";
 import TaskImportModal from "@/components/TaskImportModal";
 import ViewportOverlay, { sheetPanelClass } from "@/components/ui/ViewportOverlay";
 import { useNarrowVisualViewport } from "@/hooks/useVisualViewportRect";
@@ -1121,7 +1122,10 @@ function LanguagesSection() {
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold text-zinc-900 dark:text-slate-100">{t("settings.languages")}</h3>
+      <h3 className="text-lg font-semibold text-zinc-900 dark:text-slate-100 inline-flex items-center gap-2">
+        {t("settings.languages")}
+        <InfoHint>{t("settings.langHint")}</InfoHint>
+      </h3>
       <div>
         <label className="block text-xs font-medium text-zinc-500 dark:text-slate-400 mb-1">{t("settings.langLabel")}</label>
         <select
@@ -1133,7 +1137,6 @@ function LanguagesSection() {
           <option value="en">English</option>
         </select>
       </div>
-      <p className="text-xs text-zinc-400 dark:text-slate-500">{t("settings.langHint")}</p>
     </div>
   );
 }
@@ -1422,7 +1425,10 @@ function TasksSection() {
         </div>
         <div className="flex flex-col sm:flex-row sm:items-end gap-3">
           <div>
-            <label className="block text-xs font-medium text-zinc-500 dark:text-slate-400 mb-1">{t("settings.archiveRetentionLabel")}</label>
+            <label className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-slate-400 mb-1">
+              {t("settings.archiveRetentionLabel")}
+              <InfoHint>{t("settings.archiveRetentionHint")}</InfoHint>
+            </label>
             <input
               type="number"
               min={0}
@@ -1440,7 +1446,6 @@ function TasksSection() {
               }}
               className="w-24 rounded border border-zinc-300 dark:border-slate-600 px-3 py-2 text-sm text-zinc-900 dark:text-slate-100 dark:bg-slate-800 focus:border-slate-700 dark:focus:border-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-700 dark:focus:ring-slate-400 text-center"
             />
-            <p className="text-xs text-zinc-400 dark:text-slate-500 mt-1">{t("settings.archiveRetentionHint")}</p>
           </div>
         </div>
         <div className="pt-3 border-t border-zinc-200 dark:border-slate-700 flex items-center gap-3">
@@ -1733,7 +1738,7 @@ function SubscriptionSection() {
                 </div>
               )}
 
-              <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => void handlePortal()}
@@ -1742,7 +1747,7 @@ function SubscriptionSection() {
                 >
                   {portalLoading ? "…" : t("settings.openBillingPortal")}
                 </button>
-                <p className="text-xs text-zinc-500 dark:text-slate-500">{t("settings.billingPortalHint")}</p>
+                <InfoHint>{t("settings.billingPortalHint")}</InfoHint>
               </div>
 
               <Link
@@ -2179,9 +2184,11 @@ function ConnectedAppsBlock({
                 <span className={`text-sm font-bold tracking-tight ${integrationIconLetter}`}>S</span>
               </div>
               <div className="min-w-0 flex-1">
-                <h5 className="text-sm font-semibold text-zinc-900 dark:text-slate-100">{t("settings.connectionSlack")}</h5>
+                <h5 className="text-sm font-semibold text-zinc-900 dark:text-slate-100 inline-flex items-center gap-1.5">
+                  {t("settings.connectionSlack")}
+                  <InfoHint docsHref="/docs/integrations/slack">{t("settings.connectionSlackActionsHint")}</InfoHint>
+                </h5>
                 <p className="text-xs text-zinc-500 dark:text-slate-400 mt-0.5">{t("settings.connectionSlackDesc")}</p>
-                <p className="text-[10px] text-zinc-400 dark:text-slate-500 mt-1">{t("settings.connectionSlackActionsHint")}</p>
                 <Link
                   href="/docs/integrations/slack"
                   className="inline-block mt-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
@@ -3224,7 +3231,10 @@ function IntegrationsSection({
             <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t("settings.webhookUrlPlaceholder")} className={inputCls} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-500 dark:text-slate-400 mb-1">{t("settings.webhookProjectIds")}</label>
+            <label className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-slate-400 mb-1">
+              {t("settings.webhookProjectIds")}
+              <InfoHint>{t("settings.webhookProjectIdsHint")}</InfoHint>
+            </label>
             <input
               type="text"
               value={projectIdsText}
@@ -3232,10 +3242,12 @@ function IntegrationsSection({
               placeholder="proj_…, …"
               className={inputCls}
             />
-            <p className="text-[10px] text-zinc-400 dark:text-slate-500 mt-1">{t("settings.webhookProjectIdsHint")}</p>
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-500 dark:text-slate-400 mb-1">{t("settings.webhookTeamIds")}</label>
+            <label className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-slate-400 mb-1">
+              {t("settings.webhookTeamIds")}
+              <InfoHint>{t("settings.webhookTeamIdsHint")}</InfoHint>
+            </label>
             <input
               type="text"
               value={teamIdsText}
@@ -3243,7 +3255,6 @@ function IntegrationsSection({
               placeholder="team_…, …"
               className={inputCls}
             />
-            <p className="text-[10px] text-zinc-400 dark:text-slate-500 mt-1">{t("settings.webhookTeamIdsHint")}</p>
           </div>
           <div>
             <label className="block text-xs font-medium text-zinc-500 dark:text-slate-400 mb-2">{t("settings.webhookEvents")}</label>
@@ -3498,8 +3509,10 @@ function IntegrationsSection({
 
           {activeSubSection === "data" && (
             <div className="space-y-4">
-              <p className="text-sm text-zinc-500 dark:text-slate-400">{t("settings.integrationsDataHint")}</p>
-              <p className="text-xs text-zinc-500 dark:text-slate-500">{t("import.templatesShortHint")}</p>
+              <InfoHint>
+                <p>{t("settings.integrationsDataHint")}</p>
+                <p className="mt-1.5">{t("import.templatesShortHint")}</p>
+              </InfoHint>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"

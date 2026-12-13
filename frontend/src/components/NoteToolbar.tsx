@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Editor } from "@tiptap/react";
 
 import { useLocale } from "@/lib/LocaleContext";
+import InfoHint from "@/components/InfoHint";
 
 /**
  * Document-style formatting toolbar for TipTap (preferred) or contenteditable fallback.
@@ -308,8 +309,8 @@ export default function NoteToolbar({
           <span className="hidden sm:inline">{t("notes.ocr.importPhoto")}</span>
         </button>
       )}
-      <div className="ml-auto text-[10px] text-zinc-400 dark:text-slate-500 hidden md:block pl-2">
-        {t("notes.fmtHint")}
+      <div className="ml-auto hidden md:flex items-center pl-2">
+        <InfoHint>{t("notes.fmtHint")}</InfoHint>
       </div>
     </div>
   );

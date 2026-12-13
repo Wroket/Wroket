@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import ConfirmDialog from "@/components/ConfirmDialog";
 import PageHelpButton from "@/components/PageHelpButton";
+import InfoHint from "@/components/InfoHint";
 import { SoftLockHint, PlanBadge } from "@/components/SoftLock";
 import { useToast } from "@/components/Toast";
 import { useLocale } from "@/lib/LocaleContext";
@@ -323,7 +324,9 @@ export default function ContactsSection({ onBack }: ContactsSectionProps) {
               className={inputCls}
             />
           </div>
-          <p className="text-[10px] text-zinc-400 dark:text-slate-500">{t("contacts.identityHint")}</p>
+          <div className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-slate-400">
+            <InfoHint>{t("contacts.identityHint")}</InfoHint>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"

@@ -358,6 +358,8 @@ export type { ProjectShareLink, SharedProjectView, ShareLinkExpiryDays, ShareLin
 
 export {
   getTodoTimeSessions,
+  getActiveTimer,
+  stopActiveTimer,
   startTodoTimer,
   stopTodoTimer,
   addManualTodoTimeSession,

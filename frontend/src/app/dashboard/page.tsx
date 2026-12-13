@@ -112,7 +112,10 @@ function dashboardUpcomingTimingBadge(td: Todo, t: TranslationFunction): { text:
     const info = deadlineLabel(td.deadline, t);
     return info ?? { text: "—", cls: "rounded-full bg-zinc-200 text-zinc-800 dark:bg-slate-600/50 dark:text-slate-300" };
   }
-  return slotDayTimeBadge();
+  return {
+    text: t("dashboard.noDate"),
+    cls: "rounded-full bg-zinc-200 text-zinc-800 dark:bg-slate-600/50 dark:text-slate-300",
+  };
 }
 
 function priorityRank(priority: Priority): number {

@@ -6,6 +6,7 @@ import { computeProjectSteering, steeringSnapshotToCsv } from "@/lib/projectStee
 import { getHealthConfig } from "@/app/projects/_components/types";
 import type { Project, Todo } from "@/lib/api";
 import type { TranslationKey } from "@/lib/i18n";
+import InfoHint from "@/components/InfoHint";
 
 interface Props {
   project: Project;
@@ -94,8 +95,9 @@ const ProjectSteeringPanel = forwardRef<HTMLDivElement, Props>(function ProjectS
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h4 className="text-xs font-semibold text-zinc-500 dark:text-slate-400 uppercase tracking-wider">
+          <h4 className="text-xs font-semibold text-zinc-500 dark:text-slate-400 uppercase tracking-wider inline-flex items-center gap-1.5">
             {t("projects.steeringTitle")}
+            <InfoHint>{t("projects.riskTagHint")}</InfoHint>
           </h4>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${hc.bg} ${hc.color}`}>
@@ -244,7 +246,6 @@ const ProjectSteeringPanel = forwardRef<HTMLDivElement, Props>(function ProjectS
           </ul>
         </div>
       )}
-      <p className="text-[10px] text-zinc-400 dark:text-slate-500">{t("projects.riskTagHint")}</p>
 
       {snap.upcomingMilestones.length > 0 && (
         <div>

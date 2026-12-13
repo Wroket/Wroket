@@ -11,6 +11,7 @@ import {
 } from "@/lib/api/extension";
 import { useLocale } from "@/lib/LocaleContext";
 import { formatUserFacingError } from "@/lib/apiErrors";
+import InfoHint from "@/components/InfoHint";
 
 /**
  * Chrome extension PKCE consent page.
@@ -116,12 +117,14 @@ function ExtensionConnectInner() {
             {busy ? "…" : t("extConnect.allow")}
           </button>
         </div>
-        <p className="mt-4 text-[11px] text-zinc-400 dark:text-slate-500">
-          {t("extConnect.revokeHint")}{" "}
-          <Link href="/settings?tab=integrations" className="underline hover:text-emerald-600">
-            {t("extConnect.settingsLink")}
-          </Link>
-          .
+        <p className="mt-4 inline-flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-slate-400">
+          <InfoHint>
+            {t("extConnect.revokeHint")}{" "}
+            <Link href="/settings?tab=integrations" className="underline hover:text-emerald-600">
+              {t("extConnect.settingsLink")}
+            </Link>
+            .
+          </InfoHint>
         </p>
       </div>
     </div>

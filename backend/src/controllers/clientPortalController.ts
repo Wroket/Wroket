@@ -69,7 +69,11 @@ export async function createPortalHandler(req: AuthenticatedRequest, res: Respon
     privacy,
     guestEmails,
   });
-  res.status(201).json(portal);
+  const frontendBase = (process.env.FRONTEND_URL || "https://wroket.com").replace(/\/$/, "");
+  res.status(201).json({
+    ...portal,
+    publicUrl: `${frontendBase}/share/portal/${portal.token}`,
+  });
 }
 
 export async function updatePortalHandler(req: AuthenticatedRequest, res: Response) {

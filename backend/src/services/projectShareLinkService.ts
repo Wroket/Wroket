@@ -107,7 +107,7 @@ function expiryFromDays(days: ShareLinkExpiryDays): string | null {
   return d.toISOString();
 }
 
-function isLinkActive(link: ProjectShareLink, now = new Date()): boolean {
+export function isLinkActive(link: ProjectShareLink, now = new Date()): boolean {
   if (link.revokedAt) return false;
   if (link.expiresAt && new Date(link.expiresAt) < now) return false;
   return true;

@@ -51,6 +51,28 @@ export async function stopTodoTimer(todoId: string): Promise<TimeSession> {
   return (await res.json()) as TimeSession;
 }
 
+export async function getActiveTimer(): Promise<TimeSession | null> {
+  const res = await fetch(`${API_BASE_URL}/todos/time-sessions/active`, { credentials: "include" });
+  if (!res.ok) {
+    const body = await parseJsonOrThrow(res);
+    throw new Error(extractApiMessage(body, "Impossible de charger le chronomètre"));
+  }
+  const data = (await res.json()) as { activeTimer: TimeSession | null };
+  return data.activeTimer;
+}
+
+export async function stopActiveTimer(): Promise<TimeSession> {
+  const res = await fetch(`${API_BASE_URL}/todos/time-sessions/stop`, {
+    method: "POST",
+    credentials: "include",
+  });
+  if (!res.ok) {
+    const body = await parseJsonOrThrow(res);
+    throw new Error(extractApiMessage(body, "Impossible d’arrêter le chronomètre"));
+  }
+  return (await res.json()) as TimeSession;
+}
+
 export async function addManualTodoTimeSession(
   todoId: string,
   payload: { durationMinutes: number; note?: string | null; startedAt?: string },

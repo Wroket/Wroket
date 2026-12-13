@@ -60,11 +60,11 @@ export default function PrivacyPage() {
             </a>
           </p>
 
-          <PrivacyPolicyEnglish />
+          <PrivacyPolicyFrench />
 
           <hr className="my-12 border-zinc-200 dark:border-slate-700" />
 
-          <PrivacyPolicyFrench />
+          <PrivacyPolicyEnglish />
         </main>
 
         <footer className="border-t border-zinc-100 dark:border-slate-800 py-8 mt-8">

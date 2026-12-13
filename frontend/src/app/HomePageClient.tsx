@@ -132,10 +132,10 @@ function FeaturePreview({ id, fr }: { id: string; fr: boolean }) {
       return (
         <div className="grid grid-cols-2 gap-1.5 w-full self-center">
           {[
-            { label: fr ? "Urgent + Important" : "Urgent + Important", bg: "bg-red-500/20", text: "text-red-200", ring: "ring-red-400/30" },
-            { label: "Important", bg: "bg-amber-500/20", text: "text-amber-200", ring: "ring-amber-400/30" },
-            { label: fr ? "Urgent" : "Urgent", bg: "bg-sky-500/20", text: "text-sky-200", ring: "ring-sky-400/30" },
-            { label: fr ? "Planifier" : "Schedule", bg: "bg-stone-500/20", text: "text-stone-300", ring: "ring-stone-400/20" },
+            { label: fr ? "PRIORISER" : "PRIORITIZE", bg: "bg-red-500/20", text: "text-red-200", ring: "ring-red-400/30" },
+            { label: fr ? "PLANIFIER" : "SCHEDULE", bg: "bg-amber-500/20", text: "text-amber-200", ring: "ring-amber-400/30" },
+            { label: fr ? "FAIRE" : "DO", bg: "bg-sky-500/20", text: "text-sky-200", ring: "ring-sky-400/30" },
+            { label: fr ? "DIFFÉRER" : "DEFER", bg: "bg-stone-500/20", text: "text-stone-300", ring: "ring-stone-400/20" },
           ].map((q) => (
             <div
               key={q.label}
@@ -168,11 +168,11 @@ function FeaturePreview({ id, fr }: { id: string; fr: boolean }) {
         <div className="w-full flex flex-col gap-2 self-center min-h-0">
           <div className="grid grid-cols-2 gap-1.5">
             {[
-              { label: "Notion", status: fr ? "Importé" : "Synced", on: true },
-              { label: "Monday", status: fr ? "Prêt" : "Ready", on: true },
-              { label: "Google", status: "Calendar", on: true },
-              { label: "Outlook", status: "Calendar", on: true },
-            ].map(({ label, status, on }) => (
+              { label: "Notion", status: fr ? "Importé" : "Synced", on: true, gated: true },
+              { label: "Monday", status: fr ? "Prêt" : "Ready", on: true, gated: true },
+              { label: "Google", status: "Calendar", on: true, gated: true },
+              { label: "Outlook", status: "Calendar", on: true, gated: true },
+            ].map(({ label, status, on, gated }) => (
               <div
                 key={label}
                 className="rounded-lg px-2 py-2 bg-stone-950/55 text-stone-100 ring-1 ring-white/10 flex items-center gap-2 min-w-0"
@@ -184,6 +184,9 @@ function FeaturePreview({ id, fr }: { id: string; fr: boolean }) {
                 <div className="min-w-0 flex-1">
                   <div className="text-[10px] font-semibold tracking-wide truncate">{label}</div>
                   <div className={`text-[8px] truncate ${on ? "text-teal-300/80" : "text-stone-500"}`}>{status}</div>
+                  {gated ? (
+                    <div className="text-[8px] text-teal-200/80 truncate">{fr ? "Small teams+ / Early Bird" : "Small teams+ / Early Bird"}</div>
+                  ) : null}
                 </div>
               </div>
             ))}
@@ -193,6 +196,7 @@ function FeaturePreview({ id, fr }: { id: string; fr: boolean }) {
               {fr ? "Notifs" : "Alerts"}
             </span>
             <span className="text-[10px] text-stone-200 truncate">Slack · Discord · Teams</span>
+            <span className="ml-auto text-[8px] text-teal-200/80 shrink-0">Small teams+</span>
           </div>
         </div>
       );
@@ -330,6 +334,7 @@ function FeaturePreview({ id, fr }: { id: string; fr: boolean }) {
           </div>
           <div className="rounded-lg bg-stone-950/55 ring-1 ring-white/10 px-2.5 py-2 flex items-center gap-2">
             <span className="text-[10px] text-stone-300 truncate">Slack · Discord · Teams</span>
+            <span className="ml-auto text-[8px] text-teal-200/80 shrink-0">Small teams+</span>
           </div>
         </div>
       );

@@ -20,6 +20,7 @@ import { parseDeadlineToLocalDay } from "./deadlineUtils";
 interface HasEffectiveDue {
   deadline?: string | null;
   scheduledSlot?: ScheduledSlot | null;
+  status?: string;
 }
 
 /** Midnight local-time of a slot's start ISO instant. */
@@ -92,6 +93,7 @@ export function getEffectiveDaysLeft(todo: HasEffectiveDue, nowMs: number = Date
  * or is due today and the task is still active).
  */
 export function isEffectivelyOverdue(todo: HasEffectiveDue, now: Date = new Date()): boolean {
+  if (todo.status && todo.status !== "active") return false;
   const due = getEffectiveDueDay(todo);
   if (!due) return false;
   const today = new Date(now);

@@ -29,6 +29,7 @@ import FeedbackModal from "@/components/FeedbackModal";
 import { useToast } from "@/components/Toast";
 import { useAuth } from "@/components/AuthContext";
 import FreeQuotaBanner from "@/components/FreeQuotaBanner";
+import OrphanTimerBanner from "@/components/OrphanTimerBanner";
 import { notificationOpenHref } from "@/lib/notificationDeepLink";
 import { PUSH_NOTIFICATION_ICON } from "@/lib/pushBranding";
 import { hasLocalWebPushSubscription } from "@/lib/webPushLocal";
@@ -1755,6 +1756,7 @@ export default function AppShell({ children }: AppShellProps) {
           }`}
         >
           {me ? <FreeQuotaBanner /> : null}
+          {me ? <OrphanTimerBanner /> : null}
           {children}
         </main>
       </div>

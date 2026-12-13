@@ -8,8 +8,10 @@ import {
 } from "../controllers/todoController";
 import {
   addManualSession,
+  getMyActiveTimer,
   listTodoTimeSessions,
   startTimer,
+  stopMyActiveTimer,
   stopTimer,
 } from "../controllers/timeSessionController";
 import {
@@ -38,6 +40,8 @@ todoRoutes.post("/import/confirm", confirmTaskImport);
 todoRoutes.post("/import", upload.single("file"), importTodos);
 todoRoutes.post("/", create);
 todoRoutes.put("/reorder", reorderTodos);
+todoRoutes.get("/time-sessions/active", getMyActiveTimer);
+todoRoutes.post("/time-sessions/stop", stopMyActiveTimer);
 todoRoutes.post("/:id/move", move);
 todoRoutes.put("/:id", update);
 todoRoutes.delete("/:id", remove);

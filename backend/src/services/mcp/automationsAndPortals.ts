@@ -116,14 +116,14 @@ export const automationsAndPortalsToolDefs: McpToolDef[] = [
   },
   {
     name: "list_client_portals",
-    description: "List the user's multi-project Client Portals (/portal/:token).",
+    description: "List the user's multi-project Client Portals (/share/portal/:token).",
     requiredScope: "projects:read",
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "manage_client_portal",
     description:
-      "Create or revoke a multi-project stakeholder Client Portal (/portal/:token — Large teams+ / Early Bird).",
+      "Create or revoke a multi-project stakeholder Client Portal (/share/portal/:token — Large teams+ / Early Bird).",
     requiredScope: "projects:write",
     inputSchema: {
       type: "object",
@@ -231,7 +231,7 @@ function manageProjectShareLinksHandler(user: AuthUser, args: Record<string, unk
 function listClientPortalsHandler(user: AuthUser, _args: Record<string, unknown>) {
   const portals = listClientPortalsForOwner(user.uid).map((p) => ({
     ...p,
-    publicUrl: `${FRONTEND_BASE}/portal/${p.token}`,
+    publicUrl: `${FRONTEND_BASE}/share/portal/${p.token}`,
   }));
   return { portals };
 }
@@ -253,7 +253,7 @@ function manageClientPortalHandler(user: AuthUser, args: Record<string, unknown>
     return {
       created: true,
       portal,
-      publicUrl: `${FRONTEND_BASE}/portal/${portal.token}`,
+      publicUrl: `${FRONTEND_BASE}/share/portal/${portal.token}`,
     };
   }
 

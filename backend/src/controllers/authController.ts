@@ -35,6 +35,9 @@ import {
   revokeSession as revokeSessionService,
   revokeOtherSessions as revokeOtherSessionsService,
   getSessionTokenFromCookies,
+  setBillingPlanForUid,
+  setEarlyBirdForUid,
+  getEntitlementsForUid,
   type SessionCreateMeta,
 } from "../services/authService";
 import { isAdmin as emailIsInAdminAllowlist } from "../services/adminService";
@@ -824,4 +827,20 @@ export async function myActivity(req: Request, res: Response) {
   const parsedOffset = Math.max(0, offset ? parseInt(offset, 10) || 0 : 0);
   const result = await getActivityLog({ userId: user.uid, limit: parsedLimit, offset: parsedOffset, since });
   res.status(200).json(result);
+}
+
+/** Local store / Playwright only — never registered in production (USE_LOCAL_STORE unset). */
+export async function localUnlockEntitlements(req: AuthenticatedRequest, res: Response): Promise<void> {
+  if (process.env.USE_LOCAL_STORE !== "true") {
+    res.status(404).json({ message: "Not found" });
+    return;
+  }
+  const uid = req.user?.uid;
+  if (!uid) {
+    res.status(401).json({ message: "Non authentifié" });
+    return;
+  }
+  setBillingPlanForUid(uid, "large");
+  setEarlyBirdForUid(uid, true);
+  res.status(200).json({ ok: true, entitlements: getEntitlementsForUid(uid) });
 }

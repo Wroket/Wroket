@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { useLocale } from "@/lib/LocaleContext";
 import { useToast } from "@/components/Toast";
+import InfoHint from "@/components/InfoHint";
 import { getProjectNotesApi } from "@/lib/api/projects";
 import { createNoteApi, type Note } from "@/lib/api/notes";
 
@@ -70,7 +71,10 @@ export default function ProjectDocsTab({ projectId, projectName, canEdit }: Prop
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-zinc-600 dark:text-slate-400">{t("projects.docsHint")}</p>
+        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 dark:text-slate-300">
+          {t("projects.docs")}
+          <InfoHint>{t("projects.docsHint")}</InfoHint>
+        </span>
         {canEdit && notes.length > 0 && (
           <button
             type="button"

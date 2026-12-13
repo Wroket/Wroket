@@ -12,6 +12,7 @@ import {
 } from "@/lib/api/apiKeys";
 import { useLocale } from "@/lib/LocaleContext";
 import { useToast } from "@/components/Toast";
+import InfoHint from "@/components/InfoHint";
 
 /**
  * Settings → Intégrations → Connect your agent (API keys + MCP snippets).
@@ -150,12 +151,10 @@ export default function AgentConnectPanel() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-600 dark:text-slate-400">{t("settings.agentConnectIntro")}</p>
-      <div className="rounded-md border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 px-3.5 py-2.5 space-y-1">
-        <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+      <div className="rounded-md border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 px-3.5 py-2.5">
+        <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-300 inline-flex items-center gap-1.5">
           {t("settings.agentCapabilitiesTitle")}
-        </p>
-        <p className="text-[11px] font-mono text-emerald-800 dark:text-emerald-400">
-          {t("settings.agentPromptsHint")}
+          <InfoHint docsHref="/docs/integrations/mcp">{t("settings.agentPromptsHint")}</InfoHint>
         </p>
       </div>
       <p className="text-xs text-zinc-500 dark:text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -171,7 +170,10 @@ export default function AgentConnectPanel() {
       </p>
 
       <div className="rounded-md border border-zinc-200 dark:border-slate-700 p-4 space-y-3 bg-white dark:bg-slate-900">
-        <h4 className="text-sm font-semibold text-zinc-800 dark:text-slate-200">{t("settings.agentCreateTitle")}</h4>
+        <h4 className="text-sm font-semibold text-zinc-800 dark:text-slate-200 inline-flex items-center gap-1.5">
+          {t("settings.agentCreateTitle")}
+          <InfoHint>{t("settings.agentKeyLimitHint")}</InfoHint>
+        </h4>
         <div className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
@@ -191,7 +193,6 @@ export default function AgentConnectPanel() {
             {creating ? t("loading") : t("settings.agentCreateKey")}
           </button>
         </div>
-        <p className="text-xs text-zinc-500 dark:text-slate-500">{t("settings.agentKeyLimitHint")}</p>
       </div>
 
       {created && (
