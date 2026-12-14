@@ -1,6 +1,7 @@
 /* Wroket PWA shell — cache static assets; network-first navigation with offline fallback. */
 
-const CACHE_VERSION = "wroket-shell-v5";
+// Bump on every critical frontend fix so activate() drops stale shell caches.
+const CACHE_VERSION = "wroket-shell-v6";
 const PUSH_ICON = "/wroket-notification-icon.png";
 const PRECACHE_URLS = ["/offline.html", PUSH_ICON, "/wroket-logo.png"];
 
@@ -51,6 +52,25 @@ async function cacheFirst(request) {
     void cache.put(request, response.clone());
   }
   return response;
+}
+
+/**
+ * Prefer network for hashed Next chunks so a just-deployed fix is not masked by
+ * an older shell cache entry (cache-first alone can stick across soft reloads).
+ */
+async function networkFirstStatic(request) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      const cache = await caches.open(CACHE_VERSION);
+      void cache.put(request, response.clone());
+    }
+    return response;
+  } catch {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    throw new Error("offline-static");
+  }
 }
 
 async function networkFirstNavigate(request) {
@@ -167,6 +187,13 @@ self.addEventListener("fetch", (event) => {
 
   if (event.request.mode === "navigate") {
     event.respondWith(networkFirstNavigate(event.request));
+    return;
+  }
+
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(networkFirstStatic(event.request).catch(() =>
+      new Response("", { status: 503, statusText: "Offline" }),
+    ));
     return;
   }
 
