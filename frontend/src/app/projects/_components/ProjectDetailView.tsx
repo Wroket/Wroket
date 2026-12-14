@@ -64,6 +64,7 @@ import {
   getCommentCounts,
   getTodoNoteMap,
   getNoteApi,
+  getNotesByTodo,
   createNoteApi,
   type Collaborator,
   type ProjectAccessEntry,
@@ -147,6 +148,7 @@ export default function ProjectDetailView({
   const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
   const [todoNoteIds, setTodoNoteIds] = useState<Record<string, string>>({});
   const [taskNoteModal, setTaskNoteModal] = useState<{ note: Note; taskTitle: string; todo: Todo } | null>(null);
+  const noteActionInFlight = useRef<string | null>(null);
 
   useEffect(() => {
     getCollaborators()
@@ -1236,24 +1238,33 @@ export default function ProjectDetailView({
   }, [setProjectTodos]);
 
   const handleNoteAction = useCallback(async (todo: Todo) => {
-    const existingNoteId = todoNoteIds[todo.id];
+    if (noteActionInFlight.current === todo.id) return;
+    noteActionInFlight.current = todo.id;
     try {
-      if (existingNoteId) {
-        const note = await getNoteApi(existingNoteId);
-        setTaskNoteModal({ note, taskTitle: todo.title, todo });
-        return;
+      const knownId = todoNoteIds[todo.id];
+      let note = knownId ? await getNoteApi(knownId).catch(() => null) : null;
+      if (!note) {
+        const linked = await getNotesByTodo(todo.id).catch(() => [] as Note[]);
+        note = linked.reduce<Note | null>(
+          (best, n) => (!best || n.createdAt < best.createdAt || (n.createdAt === best.createdAt && n.id < best.id) ? n : best),
+          null,
+        );
       }
-      const note = await createNoteApi({
-        title: todo.title,
-        content: "",
-        todoId: todo.id,
-        projectId: todo.projectId ?? undefined,
-      });
-      setTodoNoteIds((prev) => ({ ...prev, [todo.id]: note.id }));
-      toast.success(t("notes.noteCreated"));
+      if (!note) {
+        note = await createNoteApi({
+          title: todo.title,
+          content: "",
+          todoId: todo.id,
+          projectId: todo.projectId ?? undefined,
+        });
+        toast.success(t("notes.noteCreated"));
+      }
+      setTodoNoteIds((prev) => ({ ...prev, [todo.id]: note!.id }));
       setTaskNoteModal({ note, taskTitle: todo.title, todo });
     } catch {
       toast.error(t("toast.noteCreateError") as string);
+    } finally {
+      noteActionInFlight.current = null;
     }
   }, [todoNoteIds, toast, t]);
 

@@ -185,7 +185,8 @@ Rémédiation code **2026-12-13** (Playwright `e2e/tests/audit-remediation.spec.
 - [x] **P0** — `sw.js` / `manifest.webmanifest` publics ; 404 authentique (`/about`) ; portail `publicUrl` `/share/portal/` + 301 `/portal` ; Admin `googleSso` / `invitesSent` ; bannière chrono orphelin (stop explicite, pas d’auto-stop).
 - [x] **P1** — libellés plans unifiés (Pricing) ; badges landing palier ; Outlook empty actionnable ; Assist filtre `expiresAt` ; compteur tâches liste = todos actifs.
 - [x] **P2** — Eisenhower i18n ; `/privacy` FR-first ; Tarifs mobile ; archives overdue seulement `active` ; notes « Détails » ; dashboard sans `Invalid Date`.
-- [ ] **Re-test prod ciblé** (post-deploy `main`, ~20–30 min) — PWA, `/about` 404, Admin stats, PDF comité Chrome, chrono orphelin : [`docs/checklist-e2e-prod.md`](docs/checklist-e2e-prod.md) §L.
+- [x] **Hotfix 2026-12-14** — clic tâche → popup : hooks Drive/Dropbox après `if (!todo)` dans `TaskEditModal` (crash Rules of Hooks + ErrorBoundary collant) ; notes `?id=` : deep-link appliqué une fois + clear URL au select (plus de snap-back) ; reloader multi-instance `notes`/`archivedNotes` ; E2E `core-modals-notes.spec.ts` (3) + suite critique **17/17** verts local.
+- [ ] **Re-test prod ciblé** (post-deploy `main`, ~20–30 min) — PWA, `/about` 404, Admin stats, PDF comité Chrome, chrono orphelin, **clic tâche popup**, **notes depuis tâche** : [`docs/checklist-e2e-prod.md`](docs/checklist-e2e-prod.md) §L.
 
 ## Plan exécutable d'équipe (Q2 2026)
 

@@ -115,6 +115,9 @@ async function main(): Promise<void> {
   registerDomainReloader("clientPortals", reloadClientPortalsFromStore);
   registerDomainReloader("okrs", reloadOkrsFromStore);
   registerDomainReloader("projectAutomationRules", reloadProjectAutomationRulesFromStore);
+  const { reloadNotesFromStore, reloadArchivedNotesFromStore } = await import("./services/noteService");
+  registerDomainReloader("notes", reloadNotesFromStore);
+  registerDomainReloader("archivedNotes", reloadArchivedNotesFromStore);
 
   // Attach cross-replica cache invalidation AFTER hydration so that the initial
   // onSnapshot calls (which would replay existing data) are safely skipped.

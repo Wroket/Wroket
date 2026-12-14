@@ -35,6 +35,12 @@ jobs:
         working-directory: frontend
         run: npm ci --ignore-scripts && npx tsc --noEmit
 
+      # Guard against TaskEditModal hooks-after-early-return (regression 89bc92c / 2026-12-14).
+      # Full `npm run lint` still has unrelated debt; scope to this always-mounted modal.
+      - name: Frontend hooks guard (TaskEditModal)
+        working-directory: frontend
+        run: npx eslint src/components/TaskEditModal.tsx --max-warnings 0
+
       - name: Chrome extension type check
         working-directory: extensions/chrome
         run: npm ci --ignore-scripts && npm run typecheck

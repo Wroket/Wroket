@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import DatabasesSection from "@/app/notes/_components/DatabasesSection";
 import AppShell from "@/components/AppShell";
@@ -147,6 +147,9 @@ function NotesPageInner() {
   /** Sentinel activeFolder value for notes shared with the current user. */
   const SHARED_SCOPE = "__shared__";
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** Apply `?id=` / `?note=` once per value — otherwise selection snaps back forever. */
+  const appliedDeepLinkRef = useRef<string | null>(null);
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -523,7 +526,14 @@ function NotesPageInner() {
     setTagInput("");
     setCollabEmailInput("");
     setMobileShowEditor(true);
-  }, []);
+    // Drop deep-link param so URL effects cannot snap selection back.
+    // Mark the dismissed id as applied so a stale effect pass is a no-op.
+    const deepId = searchParams.get("id") ?? searchParams.get("note");
+    if (deepId) {
+      appliedDeepLinkRef.current = deepId;
+      router.replace("/notes", { scroll: false });
+    }
+  }, [router, searchParams]);
 
   const noteNav = useMemo(() => {
     const idx = filtered.findIndex((n) => n.id === selectedId);
@@ -567,17 +577,23 @@ function NotesPageInner() {
   }, [deleteConfirm, removeNote, selectedId, notes]);
 
   useEffect(() => {
-    void Promise.resolve().then(() => {
-      const idParam = searchParams.get("id") ?? searchParams.get("note");
-      if (idParam && notes.some((n) => n.id === idParam)) {
-        const found = notes.find((x) => x.id === idParam);
-        setSelectedId(idParam);
-        setHomeView("list");
-        setActiveFolder(found?.folder?.trim() ? found.folder! : null);
-        setMobileShowEditor(true);
-      }
-    });
-  }, [notes, searchParams]);
+    // Synchronous: a deferred microtask can re-apply ?id= after handleSelect
+    // already moved selection to another note (race with router.replace).
+    const idParam = searchParams.get("id") ?? searchParams.get("note");
+    if (!idParam) return;
+    if (appliedDeepLinkRef.current === idParam) return;
+    const found = notes.find((n) => n.id === idParam);
+    if (!found) return; // wait until store has the note (e.g. just created)
+    appliedDeepLinkRef.current = idParam;
+    setSelectedId(idParam);
+    setHomeView("list");
+    setActiveFolder(
+      isOwnNote(found)
+        ? (found.folder?.trim() ? found.folder : null)
+        : SHARED_SCOPE,
+    );
+    setMobileShowEditor(true);
+  }, [notes, searchParams, isOwnNote]);
 
   useEffect(() => {
     if (homeView !== "list" || loading) return;
@@ -586,18 +602,14 @@ function NotesPageInner() {
       return;
     }
     const idParam = searchParams.get("id") ?? searchParams.get("note");
-    // Wait for the targeted note to appear in the store (e.g. after header Create).
-    if (idParam && !notes.some((n) => n.id === idParam)) {
-      return;
-    }
-    if (idParam && filtered.some((n) => n.id === idParam)) {
-      if (selectedId !== idParam) setSelectedId(idParam);
-      return;
-    }
+    // Deep link still pending (note not in store yet) — don't steal selection.
+    // Once applied, never force ?id= again: handleSelect may change selection
+    // while the URL param is still briefly present before router.replace.
+    if (idParam && appliedDeepLinkRef.current !== idParam) return;
     if (!selectedId || !filtered.some((n) => n.id === selectedId)) {
       setSelectedId(filtered[0]!.id);
     }
-  }, [homeView, loading, filtered, selectedId, searchParams, notes]);
+  }, [homeView, loading, filtered, selectedId, searchParams]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {

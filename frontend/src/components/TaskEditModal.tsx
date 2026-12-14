@@ -238,6 +238,83 @@ export default function TaskEditModal({
     return () => { cancelled = true; };
   }, [openTodoId, openNonce, effectiveCanUseTimeTracking]);
 
+  // Cloud attachment hooks MUST stay above the `if (!todo) return null` guard —
+  // the modal stays mounted with todo=null, so conditional hooks crash openEdit.
+  const driveEnabled = useMemo(() => isGoogleDrivePickerConfigured(), []);
+  const dropboxEnabled = useMemo(() => isDropboxChooserConfigured(), []);
+
+  useEffect(() => {
+    if (!openTodoId) return; // modal always mounted — don't load picker SDKs on every page view
+    if (driveEnabled) preloadGoogleDrivePicker().catch(() => {});
+    if (dropboxEnabled) preloadDropboxChooser().catch(() => {});
+  }, [openTodoId, driveEnabled, dropboxEnabled]);
+
+  const uploadAttachmentFiles = useCallback(
+    async (list: File[]) => {
+      if (!openTodoId || !list.length) return;
+      const remaining = Math.max(0, MAX_ATTACHMENTS_PER_TASK - attachments.length);
+      if (remaining <= 0) {
+        toast.error(t("notes.attachMaxReached"));
+        return;
+      }
+      const { selected, overflow } = takeUpToCapacity(list, remaining);
+      const toUpload = selected.filter((f) => f.size <= MAX_ATTACHMENT_BYTES);
+      if (toUpload.length === 0) {
+        toast.error(t("edit.maxSize"));
+        return;
+      }
+      setAttachmentUploading(true);
+      try {
+        const { results, errors } = await uploadSequentially(toUpload, (file) =>
+          uploadAttachment(openTodoId, file),
+        );
+        if (results.length) setAttachments((prev) => [...prev, ...results]);
+        if (overflow > 0 || errors.length > 0) {
+          toast.error(
+            t("notes.attachPartialError")
+              .replace("{{ok}}", String(results.length))
+              .replace("{{fail}}", String(errors.length + overflow)),
+          );
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : t("toast.updateError"));
+      } finally {
+        setAttachmentUploading(false);
+      }
+    },
+    [attachments.length, openTodoId, t, toast],
+  );
+
+  const cloudAttachError = useCallback(
+    (err: unknown) => {
+      if (err instanceof CloudPickerError) {
+        if (err.code === "PICKER_NATIVE_DOC") return t("notes.attachCloudNativeDoc");
+        if (err.message === "too large") return t("edit.maxSize");
+        return t("notes.attachCloudError");
+      }
+      return err instanceof Error ? err.message : t("toast.updateError");
+    },
+    [t],
+  );
+
+  const pickAttachmentDrive = useCallback(async () => {
+    try {
+      const picked = await pickAttachmentFromGoogleDrive(locale === "fr" ? "fr" : "en");
+      if (picked) await uploadAttachmentFiles([picked.file]);
+    } catch (err) {
+      toast.error(cloudAttachError(err));
+    }
+  }, [cloudAttachError, locale, toast, uploadAttachmentFiles]);
+
+  const pickAttachmentDropbox = useCallback(async () => {
+    try {
+      const picked = await pickAttachmentFromDropbox();
+      if (picked) await uploadAttachmentFiles([picked.file]);
+    } catch (err) {
+      toast.error(cloudAttachError(err));
+    }
+  }, [cloudAttachError, toast, uploadAttachmentFiles]);
+
   const formatLoggedMins = (mins: number) => {
     const h = Math.floor(mins / 60);
     const m = mins % 60;
@@ -351,85 +428,11 @@ export default function TaskEditModal({
     return `${(n / (1024 * 1024)).toFixed(1)} Mo`;
   };
 
-  const driveEnabled = useMemo(() => isGoogleDrivePickerConfigured(), []);
-  const dropboxEnabled = useMemo(() => isDropboxChooserConfigured(), []);
-
-  useEffect(() => {
-    if (driveEnabled) preloadGoogleDrivePicker().catch(() => {});
-    if (dropboxEnabled) preloadDropboxChooser().catch(() => {});
-  }, [driveEnabled, dropboxEnabled]);
-
-  const uploadAttachmentFiles = useCallback(
-    async (list: File[]) => {
-      if (!list.length) return;
-      const remaining = Math.max(0, MAX_ATTACHMENTS_PER_TASK - attachments.length);
-      if (remaining <= 0) {
-        toast.error(t("notes.attachMaxReached"));
-        return;
-      }
-      const { selected, overflow } = takeUpToCapacity(list, remaining);
-      const toUpload = selected.filter((f) => f.size <= MAX_ATTACHMENT_BYTES);
-      if (toUpload.length === 0) {
-        toast.error(t("edit.maxSize"));
-        return;
-      }
-      setAttachmentUploading(true);
-      try {
-        const { results, errors } = await uploadSequentially(toUpload, (file) =>
-          uploadAttachment(todo.id, file),
-        );
-        if (results.length) setAttachments((prev) => [...prev, ...results]);
-        if (overflow > 0 || errors.length > 0) {
-          toast.error(
-            t("notes.attachPartialError")
-              .replace("{{ok}}", String(results.length))
-              .replace("{{fail}}", String(errors.length + overflow)),
-          );
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : t("toast.updateError"));
-      } finally {
-        setAttachmentUploading(false);
-      }
-    },
-    [attachments.length, t, toast, todo.id],
-  );
-
   const handleAttachmentFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const list = Array.from(e.target.files ?? []);
     e.target.value = "";
     await uploadAttachmentFiles(list);
   };
-
-  const cloudAttachError = useCallback(
-    (err: unknown) => {
-      if (err instanceof CloudPickerError) {
-        if (err.code === "PICKER_NATIVE_DOC") return t("notes.attachCloudNativeDoc");
-        if (err.message === "too large") return t("edit.maxSize");
-        return t("notes.attachCloudError");
-      }
-      return err instanceof Error ? err.message : t("toast.updateError");
-    },
-    [t],
-  );
-
-  const pickAttachmentDrive = useCallback(async () => {
-    try {
-      const picked = await pickAttachmentFromGoogleDrive(locale === "fr" ? "fr" : "en");
-      if (picked) await uploadAttachmentFiles([picked.file]);
-    } catch (err) {
-      toast.error(cloudAttachError(err));
-    }
-  }, [cloudAttachError, locale, toast, uploadAttachmentFiles]);
-
-  const pickAttachmentDropbox = useCallback(async () => {
-    try {
-      const picked = await pickAttachmentFromDropbox();
-      if (picked) await uploadAttachmentFiles([picked.file]);
-    } catch (err) {
-      toast.error(cloudAttachError(err));
-    }
-  }, [cloudAttachError, toast, uploadAttachmentFiles]);
 
   const handleDeleteAttachment = async (attachmentId: string) => {
     try {

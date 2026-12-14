@@ -136,37 +136,49 @@ function persistArchived(): void {
   scheduleSave("archivedNotes");
 }
 
-(function hydrate() {
+function hydrateNotesFromStore(): void {
+  notesByUser.clear();
   const store = getStore();
-  if (store.notes) {
-    let count = 0;
-    for (const [uid, notes] of Object.entries(store.notes)) {
-      const map = new Map<string, Note>();
-      for (const [id, note] of Object.entries(notes as Record<string, Note>)) {
-        map.set(id, { ...note, externalRef: normalizeExternalRef(note.externalRef) });
-        count++;
-      }
-      notesByUser.set(uid, map);
+  if (!store.notes) return;
+  let count = 0;
+  for (const [uid, notes] of Object.entries(store.notes)) {
+    const map = new Map<string, Note>();
+    for (const [id, note] of Object.entries(notes as Record<string, Note>)) {
+      map.set(id, { ...note, externalRef: normalizeExternalRef(note.externalRef) });
+      count++;
     }
-    console.log("[notes] %d note(s) chargée(s)", count);
+    notesByUser.set(uid, map);
   }
-})();
+  console.log("[notes] %d note(s) chargée(s)", count);
+}
 
-(function hydrateArchived() {
+function hydrateArchivedNotesFromStore(): void {
+  archivedNotesByUser.clear();
   const store = getStore();
-  if (store.archivedNotes) {
-    let count = 0;
-    for (const [uid, notes] of Object.entries(store.archivedNotes)) {
-      const map = new Map<string, Note>();
-      for (const [id, note] of Object.entries(notes as Record<string, Note>)) {
-        map.set(id, note);
-        count++;
-      }
-      archivedNotesByUser.set(uid, map);
+  if (!store.archivedNotes) return;
+  let count = 0;
+  for (const [uid, notes] of Object.entries(store.archivedNotes)) {
+    const map = new Map<string, Note>();
+    for (const [id, note] of Object.entries(notes as Record<string, Note>)) {
+      map.set(id, note);
+      count++;
     }
-    if (count > 0) console.log("[notes] %d archived note(s) chargée(s)", count);
+    archivedNotesByUser.set(uid, map);
   }
-})();
+  if (count > 0) console.log("[notes] %d archived note(s) chargée(s)", count);
+}
+
+/** Rebuild in-memory maps after Firestore live invalidation (multi-instance). */
+export function reloadNotesFromStore(): void {
+  hydrateNotesFromStore();
+}
+
+export function reloadArchivedNotesFromStore(): void {
+  hydrateArchivedNotesFromStore();
+}
+
+hydrateNotesFromStore();
+hydrateArchivedNotesFromStore();
 
 function getUserNotes(userId: string): Map<string, Note> {
   let map = notesByUser.get(userId);
@@ -682,11 +694,25 @@ export function syncNotes(
   return listNotes(userId);
 }
 
+/**
+ * One linked note per task — oldest `createdAt` wins (stable across Map / Object.entries order).
+ * Prefer the original note created from the task over later duplicates.
+ */
 export function getTodoNoteMap(userId: string): Record<string, string> {
-  const map: Record<string, string> = {};
+  const best = new Map<string, Note>();
   for (const note of getUserNotes(userId).values()) {
-    if (note.todoId) map[note.todoId] = note.id;
+    if (!note.todoId) continue;
+    const cur = best.get(note.todoId);
+    if (
+      !cur ||
+      note.createdAt < cur.createdAt ||
+      (note.createdAt === cur.createdAt && note.id < cur.id)
+    ) {
+      best.set(note.todoId, note);
+    }
   }
+  const map: Record<string, string> = {};
+  for (const [todoId, note] of best) map[todoId] = note.id;
   return map;
 }
 

@@ -39,6 +39,7 @@ import {
   createTodo,
   createNoteApi,
   getNoteApi,
+  getNotesByTodo,
   getTodoNoteMap,
   deleteTodo,
   getTodos,
@@ -148,6 +149,7 @@ export default function TodosPage() {
   const [attachmentCounts, setAttachmentCounts] = useState<Record<string, number>>({});
   const [todoNoteIds, setTodoNoteIds] = useState<Record<string, string>>({});
   const [taskNoteModal, setTaskNoteModal] = useState<{ note: Note; taskTitle: string; todo: Todo } | null>(null);
+  const noteActionInFlight = useRef<string | null>(null);
 
   type TaskScope = "all" | "personal" | "assigned" | "delegated";
   const [scope, setScope] = useState<TaskScope>("all");
@@ -811,24 +813,33 @@ export default function TodosPage() {
   }, [toast, t]);
 
   const handleNoteAction = useCallback(async (todo: Todo) => {
-    const existingNoteId = todoNoteIds[todo.id];
+    if (noteActionInFlight.current === todo.id) return;
+    noteActionInFlight.current = todo.id;
     try {
-      if (existingNoteId) {
-        const note = await getNoteApi(existingNoteId);
-        setTaskNoteModal({ note, taskTitle: todo.title, todo });
-        return;
+      const knownId = todoNoteIds[todo.id];
+      let note = knownId ? await getNoteApi(knownId).catch(() => null) : null;
+      if (!note) {
+        const linked = await getNotesByTodo(todo.id).catch(() => [] as Note[]);
+        note = linked.reduce<Note | null>(
+          (best, n) => (!best || n.createdAt < best.createdAt || (n.createdAt === best.createdAt && n.id < best.id) ? n : best),
+          null,
+        );
       }
-      const note = await createNoteApi({
-        title: todo.title,
-        content: "",
-        todoId: todo.id,
-        projectId: todo.projectId ?? undefined,
-      });
-      setTodoNoteIds((prev) => ({ ...prev, [todo.id]: note.id }));
-      toast.success(t("notes.noteCreated"));
+      if (!note) {
+        note = await createNoteApi({
+          title: todo.title,
+          content: "",
+          todoId: todo.id,
+          projectId: todo.projectId ?? undefined,
+        });
+        toast.success(t("notes.noteCreated"));
+      }
+      setTodoNoteIds((prev) => ({ ...prev, [todo.id]: note!.id }));
       setTaskNoteModal({ note, taskTitle: todo.title, todo });
     } catch {
       toast.error(t("toast.noteCreateError"));
+    } finally {
+      noteActionInFlight.current = null;
     }
   }, [toast, t, todoNoteIds]);
 
@@ -1896,8 +1907,8 @@ export default function TodosPage() {
         </div>
       </div>
 
-      <ErrorBoundary>
-      <TaskEditModal
+      <ErrorBoundary key={editingTodo?.id ?? "closed"}>
+        <TaskEditModal
         todo={editingTodo}
         form={editForm}
         onFormChange={(updates) => setEditForm((f) => ({ ...f, ...updates }))}
