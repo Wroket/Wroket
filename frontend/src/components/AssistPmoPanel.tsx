@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 import ViewportOverlay, { sheetPanelClass } from "@/components/ui/ViewportOverlay";
+import InfoHint from "@/components/InfoHint";
 import { useNarrowVisualViewport } from "@/hooks/useVisualViewportRect";
 import { useLocale } from "@/lib/LocaleContext";
 import { useToast } from "@/components/Toast";
@@ -194,10 +195,10 @@ export default function AssistPmoPanel({
       className={`bg-white dark:bg-slate-900 rounded-md border border-zinc-200 dark:border-slate-700 p-4 ${className}`}
       data-testid="assist-pmo-panel"
     >
-      <h3 className="text-sm font-semibold text-zinc-900 dark:text-slate-100">
+      <h3 className="text-sm font-semibold text-zinc-900 dark:text-slate-100 inline-flex items-center gap-1.5">
         {t("assist.title")}
+        <InfoHint>{t("assist.subtitle")}</InfoHint>
       </h3>
-      <p className="mt-1 text-xs text-zinc-500 dark:text-slate-400">{t("assist.subtitle")}</p>
 
       {!committeeOnly && !fixedProjectId && (
         <label className="mt-3 block">
@@ -261,15 +262,15 @@ export default function AssistPmoPanel({
           >
             <h2
               id="assist-preview-title"
-              className="text-lg font-semibold text-zinc-900 dark:text-slate-100"
+              className="text-lg font-semibold text-zinc-900 dark:text-slate-100 inline-flex items-center gap-1.5"
             >
               {preview.kind === "committee"
                 ? t("assist.committee")
                 : preview.kind === "plan-week"
                   ? t("assist.planWeek")
                   : t("assist.risks")}
+              <InfoHint>{t("assist.suggestionDisclaimer")}</InfoHint>
             </h2>
-            <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">{t("assist.suggestionDisclaimer")}</p>
             <pre className="mt-3 whitespace-pre-wrap text-sm text-zinc-700 dark:text-slate-300 font-sans">
               {preview.data.summaryMarkdown.replace(/\*/g, "")}
             </pre>

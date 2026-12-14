@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { SoftLock, SoftLockHint } from "@/components/SoftLock";
+import InfoHint from "@/components/InfoHint";
 import { useAuth } from "@/components/AuthContext";
 import { useToast } from "@/components/Toast";
 import { useLocale } from "@/lib/LocaleContext";
@@ -105,10 +106,10 @@ export default function ClientPortalPanel() {
 
   return (
     <div className="rounded-md border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-slate-400 mb-2">
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-slate-400 mb-3 inline-flex items-center gap-1.5">
         {t("portal.title")}
+        <InfoHint>{t("portal.desc")}</InfoHint>
       </h3>
-      <p className="text-xs text-zinc-500 dark:text-slate-400 mb-3">{t("portal.desc")}</p>
 
       <SoftLock locked={!canUse} tier="large">
         {!canUse && <SoftLockHint tier="large" className="mb-3" />}
@@ -133,14 +134,18 @@ export default function ClientPortalPanel() {
                 placeholder={t("portal.brandPlaceholder")}
                 className="w-full rounded border border-zinc-200 dark:border-slate-600 bg-transparent px-2 py-1.5 text-sm"
               />
+              <label className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500 dark:text-slate-400">
+                {t("portal.guestEmailsLabel")}
+                <InfoHint>{t("portal.guestNote")}</InfoHint>
+              </label>
               <input
                 type="text"
                 value={guestEmailsRaw}
                 onChange={(e) => setGuestEmailsRaw(e.target.value)}
                 placeholder={t("portal.guestEmailsPlaceholder")}
                 className="w-full rounded border border-zinc-200 dark:border-slate-600 bg-transparent px-2 py-1.5 text-sm"
+                aria-label={t("portal.guestEmailsLabel")}
               />
-              <p className="text-[11px] text-zinc-400">{t("portal.guestNote")}</p>
               <label className="flex items-center gap-2 text-xs text-zinc-600 dark:text-slate-300">
                 <input type="checkbox" checked={showTasks} onChange={(e) => setShowTasks(e.target.checked)} />
                 {t("portal.showTasks")}

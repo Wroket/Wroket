@@ -399,11 +399,9 @@ export default function ManageCalendarsPage() {
           <div className="rounded-xl border border-zinc-200 dark:border-slate-700 bg-zinc-50/90 dark:bg-slate-800/50 p-4 space-y-3">
             <h2 className="text-sm font-semibold text-zinc-800 dark:text-slate-100 inline-flex flex-wrap items-center gap-2">
               {t("agenda.inAppSlotsSyncCardTitle")}
+              <InfoHint>{t("agenda.inAppSlotsSyncCardHelp")}</InfoHint>
               {!canUseCalendarIntegrations && <PlanBadge tier="small" />}
             </h2>
-            <p className="text-sm text-zinc-600 dark:text-slate-300">
-              {t("agenda.inAppSlotsSyncCardHelp")}
-            </p>
             {!canUseCalendarIntegrations && showEarlyBirdUnlock && (
               <EarlyBirdUnlockCard variant="compact" onEnrolled={refresh} />
             )}

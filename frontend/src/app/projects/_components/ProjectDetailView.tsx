@@ -2545,8 +2545,9 @@ export default function ProjectDetailView({
           <div className="bg-white dark:bg-slate-900 rounded-md border border-zinc-200 dark:border-slate-700 p-4">
             <h3 className="text-sm font-semibold text-zinc-700 dark:text-slate-300 mb-4">{t("gantt.title")}</h3>
             {computeProjectSteering(selectedProject, projectTodos).health === "undated" && (
-              <p className="mb-3 text-xs text-zinc-500 dark:text-slate-400 rounded-md border border-dashed border-zinc-200 dark:border-slate-700 px-3 py-2">
-                {t("projects.ganttUndatedHint")}
+              <p className="mb-3 text-xs text-zinc-500 dark:text-slate-400 rounded-md border border-dashed border-zinc-200 dark:border-slate-700 px-3 py-2 inline-flex items-start gap-1.5">
+                <span>{t("projects.ganttUndatedHint")}</span>
+                <InfoHint>{t("projects.ganttUndatedTechHint")}</InfoHint>
               </p>
             )}
             <GanttChart

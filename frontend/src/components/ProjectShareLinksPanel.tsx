@@ -171,10 +171,9 @@ export default function ProjectShareLinksPanel({ projectId, canManage }: Props) 
           <div>
             <h4 className="text-xs font-semibold text-zinc-500 dark:text-slate-400 uppercase tracking-wider inline-flex items-center gap-1.5">
               {t("share.title")}
-              <InfoHint docsHref="/docs/integrations/mcp">
+              <InfoHint>
                 <p>{t("share.hint")}</p>
                 <p className="mt-1.5">{t("projects.shareSmokeHint")}</p>
-                <p className="mt-1.5">{t("projects.mcpSteeringHint")}</p>
               </InfoHint>
             </h4>
           </div>

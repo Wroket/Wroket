@@ -150,7 +150,10 @@ export default function AgentConnectPanel() {
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-zinc-600 dark:text-slate-400">{t("settings.agentConnectIntro")}</p>
+      <p className="text-sm text-zinc-600 dark:text-slate-400 inline-flex flex-wrap items-center gap-1.5">
+        <span>{t("settings.agentConnectIntro")}</span>
+        <InfoHint docsHref="/docs/integrations/mcp">{t("settings.agentConnectTechHint")}</InfoHint>
+      </p>
       <div className="rounded-md border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 px-3.5 py-2.5">
         <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-300 inline-flex items-center gap-1.5">
           {t("settings.agentCapabilitiesTitle")}
