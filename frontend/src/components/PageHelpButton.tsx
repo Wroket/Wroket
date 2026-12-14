@@ -16,13 +16,15 @@ interface PageHelpButtonProps {
   helpId?: PageHelpId;
   items?: HelpItem[];
   title?: string;
-  /** Compact control (e.g. narrow notes sidebar); label in title + screen reader only. */
+  /**
+   * @deprecated Trigger is always InfoHint-style (circular “i”); kept for call-site compat.
+   */
   iconOnly?: boolean;
 }
 
 const POPOVER_WIDTH = 256;
 
-export default function PageHelpButton({ helpId, items: itemsProp, title: titleProp, iconOnly }: PageHelpButtonProps) {
+export default function PageHelpButton({ helpId, items: itemsProp, title: titleProp }: PageHelpButtonProps) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -80,31 +82,28 @@ export default function PageHelpButton({ helpId, items: itemsProp, title: titleP
     };
   }, [open, updatePos]);
 
+  const a11yLabel = title ?? t("tutorial.helpButton");
+
   return (
     <>
       <button
         ref={btnRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
         aria-expanded={open}
-        aria-label={iconOnly ? (title ?? t("tutorial.helpButton")) : undefined}
-        className={`inline-flex items-center justify-center rounded-sm border text-xs font-medium transition-colors ${
-          iconOnly ? "gap-0 p-1.5" : "gap-1.5 px-2.5 py-1.5"
-        } ${
+        aria-label={a11yLabel}
+        title={a11yLabel}
+        className={`inline-flex h-5 w-5 items-center justify-center rounded-full border text-[11px] font-semibold leading-none transition-colors ${
           open
-            ? "bg-teal-50 dark:bg-teal-950/40 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-300"
-            : "bg-white dark:bg-slate-900 border-zinc-200 dark:border-slate-700 text-zinc-500 dark:text-slate-400 hover:border-teal-300 dark:hover:border-teal-700 hover:text-teal-700 dark:hover:text-teal-300"
+            ? "border-teal-400 bg-teal-50 text-teal-800 dark:border-teal-600 dark:bg-teal-950/50 dark:text-teal-300"
+            : "border-zinc-300 bg-white text-zinc-500 hover:border-teal-300 hover:text-teal-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-teal-700 dark:hover:text-teal-300"
         }`}
-        title={title ?? t("tutorial.helpButton")}
       >
-        <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
-        </svg>
-        {iconOnly ? (
-          <span className="sr-only">{t("tutorial.helpButton")}</span>
-        ) : (
-          <span className="hidden sm:inline">{t("tutorial.helpButton")}</span>
-        )}
+        ?
       </button>
 
       {open && createPortal(

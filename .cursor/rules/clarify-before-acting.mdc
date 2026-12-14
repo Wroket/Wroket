@@ -1,0 +1,25 @@
+---
+description: Poser des questions de clarification si la demande est ambiguë
+alwaysApply: true
+---
+
+# Clarifier avant d’agir
+
+Si la demande est **ambiguë**, **incomplète**, ou susceptible d’être mal interprétée (UI, wording, périmètre, choix de design, comportement attendu), **poser une ou deux questions ciblées** avant d’implémenter.
+
+## Principes
+
+- Ne pas inventer une intention non exprimée (ex. confondre un exemple visuel avec le contenu final).
+- Préférer une courte clarification à un aller-retour de correction.
+- Les demandes déjà précises, réversibles ou triviales : exécuter sans dilater.
+
+## Exemples à clarifier
+
+- « comme X » sans dire quoi garder de X (style vs contenu vs comportement)
+- libellés / icônes / variantes UI non spécifiés
+- scope flou (« partout », « comme avant », « le bouton »)
+---
+
+## Compatibilité
+
+Complète les règles existantes (critique constructive, feature-completeness) sans les remplacer.
