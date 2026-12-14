@@ -67,6 +67,37 @@ test.describe("Audit remédiation P0–P2", () => {
     await expect(page.getByText(/Sans date|No date/i).first()).toBeVisible();
   });
 
+  test("orphan timer: active endpoint includes todo title; stop works", async ({ request }) => {
+    await createVerifiedUser(request);
+    const unlock = await request.post(`${apiBase}/auth/local-unlock-entitlements`);
+    expect(unlock.ok(), await unlock.text()).toBeTruthy();
+
+    const title = `E2E timer ${Date.now()}`;
+    const create = await request.post(`${apiBase}/todos`, {
+      data: { title, priority: "medium" },
+    });
+    expect(create.status(), await create.text()).toBe(201);
+    const todo = (await create.json()) as { id: string };
+
+    const start = await request.post(`${apiBase}/todos/${todo.id}/time-sessions/start`);
+    expect(start.status(), await start.text()).toBe(201);
+
+    const active = await request.get(`${apiBase}/todos/time-sessions/active`);
+    expect(active.ok(), await active.text()).toBeTruthy();
+    const body = (await active.json()) as {
+      activeTimer: { todoId: string } | null;
+      todo: { id: string; title: string } | null;
+    };
+    expect(body.activeTimer?.todoId).toBe(todo.id);
+    expect(body.todo?.title).toBe(title);
+
+    const byId = await request.get(`${apiBase}/todos/${todo.id}`);
+    expect(byId.ok(), await byId.text()).toBeTruthy();
+
+    const stop = await request.post(`${apiBase}/todos/time-sessions/stop`);
+    expect(stop.ok(), await stop.text()).toBeTruthy();
+  });
+
   test("archives: completed overdue task has no En retard badge", async ({ page, request }) => {
     await prepareFreshSession(page);
     await loginAsFreshUser(page, request);

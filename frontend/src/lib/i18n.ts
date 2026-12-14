@@ -2534,10 +2534,24 @@ const translations = {
   "timeTracking.saved": { fr: "Temps enregistré", en: "Time logged" },
   "timeTracking.error": { fr: "Erreur suivi du temps", en: "Time tracking error" },
   "timeTracking.orphanBanner": {
-    fr: "Un chronomètre tourne depuis {elapsed}. Arrêtez-le pour enregistrer le temps, ou ouvrez la tâche.",
-    en: "A timer has been running for {elapsed}. Stop it to log time, or open the task.",
+    fr: "Chronomètre depuis {elapsed} sur « {title} ». Arrêtez-le pour enregistrer le temps, ou ouvrez la tâche.",
+    en: "Timer running for {elapsed} on “{title}”. Stop it to log time, or open the task.",
+  },
+  "timeTracking.orphanUnknownTask": {
+    fr: "une tâche introuvable (archivée ou supprimée)",
+    en: "a missing task (archived or deleted)",
   },
   "timeTracking.openTask": { fr: "Ouvrir la tâche", en: "Open task" },
+  "timeTracking.openArchives": { fr: "Voir les archives", en: "Open archives" },
+  "timeTracking.activeBadge": { fr: "Chrono", en: "Timer" },
+  "timeTracking.activeBadgeTitle": {
+    fr: "Chronomètre en cours sur cette tâche",
+    en: "Timer running on this task",
+  },
+  "timeTracking.openFailed": {
+    fr: "Impossible d’ouvrir cette tâche. Vous pouvez quand même arrêter le chronomètre.",
+    en: "Could not open this task. You can still stop the timer.",
+  },
   "timeTracking.staleHint": {
     fr: "Chronomètre long — vérifiez avant d’arrêter.",
     en: "Long-running timer — confirm before stopping.",

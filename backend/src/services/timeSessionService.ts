@@ -117,8 +117,11 @@ export async function startTimeTimer(userId: string, userEmail: string, todoId: 
   return session;
 }
 
+/**
+ * Stop is always allowed (no plan gate): orphan / stale timers must be clearable
+ * even if the account later lost Small teams / Early Bird.
+ */
 export function stopTimeTimer(userId: string, todoId?: string): TimeSession {
-  assertTimeTrackingEntitlement(userId);
   const activeId = activeTimerByUser.get(userId);
   if (!activeId) throw new ValidationError("Aucun chronomètre en cours", "TIMER_NOT_RUNNING");
   const session = sessionsById.get(activeId);

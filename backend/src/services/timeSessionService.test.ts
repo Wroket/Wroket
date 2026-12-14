@@ -33,4 +33,18 @@ describe("timeSessionService", () => {
     await addManualTimeSession(user.uid, todo.id, 30);
     expect(sumMinutesForTodo(todo.id)).toBe(30);
   });
+
+  test("stop works after plan downgrade (orphan clear)", async () => {
+    const user = register({
+      email: `timer-orphan-${Date.now()}@test.com`,
+      password: "password123",
+    });
+    setBillingPlanForUid(user.uid, "small");
+    const todo = await createTodo(user.uid, user.email, { title: "Orphan", priority: "medium" });
+    await startTimeTimer(user.uid, user.email, todo.id);
+    setBillingPlanForUid(user.uid, "free");
+    const stopped = stopTimeTimer(user.uid);
+    expect(stopped.todoId).toBe(todo.id);
+    expect(stopped.endedAt).toBeTruthy();
+  });
 });

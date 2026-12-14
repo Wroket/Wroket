@@ -45,7 +45,7 @@ import { getAttachmentCounts } from "../services/attachmentService";
 import { deleteExternalBookingForTodo } from "../services/calendarBookingCleanup";
 import { syncTodoRecurrenceToExternalCalendar } from "../services/calendarRecurrenceSync";
 import { getProjectById, listProjects } from "../services/projectService";
-import { ForbiddenError, ValidationError } from "../utils/errors";
+import { ForbiddenError, NotFoundError, ValidationError } from "../utils/errors";
 import { logActivity, getTaskActivity } from "../services/activityLogService";
 import {
   parseTaskImportBuffer,
@@ -100,6 +100,14 @@ async function applyCommentMentions(
 export async function list(req: AuthenticatedRequest, res: Response) {
   const todos = await listTodos(req.user!.uid);
   res.status(200).json(todos);
+}
+
+/** Single task by id (active or archived) — deep-links / orphan timer open. */
+export async function getOne(req: AuthenticatedRequest, res: Response) {
+  const id = req.params.id as string;
+  const found = await findTodoForUser(req.user!.uid, id, req.user!.email ?? "");
+  if (!found) throw new NotFoundError("Tâche introuvable");
+  res.status(200).json(todoToClientJson(found.todo));
 }
 
 export async function assigned(req: AuthenticatedRequest, res: Response) {

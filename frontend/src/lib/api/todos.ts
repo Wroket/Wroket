@@ -155,6 +155,19 @@ export async function getTodos(): Promise<Todo[]> {
   return (await res.json()) as Todo[];
 }
 
+/** Active or archived task the user can access — deep-links / orphan timer. */
+export async function getTodoById(id: string): Promise<Todo> {
+  const res = await fetch(`${API_BASE_URL}/todos/${encodeURIComponent(id)}`, {
+    ...apiFetchDefaults,
+    method: "GET",
+  });
+  if (!res.ok) {
+    const body = await parseJsonOrThrow(res);
+    throw new Error(extractApiMessage(body, "Tâche introuvable"));
+  }
+  return (await res.json()) as Todo;
+}
+
 export async function getAssignedTodos(): Promise<Todo[]> {
   const res = await fetch(`${API_BASE_URL}/todos/assigned`, { ...apiFetchDefaults, method: "GET" });
   if (!res.ok) throw new Error("Impossible de charger les tâches assignées");

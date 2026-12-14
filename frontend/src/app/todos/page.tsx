@@ -21,10 +21,12 @@ import TaskNoteModal from "@/components/TaskNoteModal";
 import TodoCard from "@/components/TodoCard";
 import AssignmentStatusBadge from "@/components/AssignmentStatusBadge";
 import TaskRowActionsV2 from "@/components/v2/TaskRowActionsV2";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useToast } from "@/components/Toast";
 import { useUiV2 } from "@/lib/UiVersionContext";
 import { personalTaskCreateBlocked } from "@/lib/freeQuota";
 import { newClientEntityId } from "@/lib/newClientId";
+import { useActiveTimer } from "@/lib/useActiveTimer";
 import {
   affectedIdsForDelete,
   applyOptimisticDeleteToList,
@@ -40,6 +42,7 @@ import {
   getTodoNoteMap,
   deleteTodo,
   getTodos,
+  getTodoById,
   getArchivedTodos,
   getAssignedTodos,
   getProjects,
@@ -129,6 +132,8 @@ export default function TodosPage() {
   const meUid = user?.uid ?? null;
   const { resolveUser, displayName: userDisplayName, cacheRef: userCacheRef } = useUserLookup();
   const { toast } = useToast();
+  const { timer: activeTimer } = useActiveTimer();
+  const activeTimerTodoId = activeTimer?.todoId ?? null;
 
   const [myTodos, setMyTodos] = useState<Todo[]>([]);
   const [assignedTodos, setAssignedTodos] = useState<Todo[]>([]);
@@ -349,46 +354,69 @@ export default function TodosPage() {
 
   const lastOpenedTaskFromUrl = useRef<string | null>(null);
   const lastPushAssignmentKey = useRef<string | null>(null);
+  const deepLinkFetchRef = useRef<string | null>(null);
   useEffect(() => {
     if (loading) return;
     const taskId = searchParams.get("task");
     const assignmentAction = searchParams.get("assignmentAction");
+    const focus = searchParams.get("focus");
+    const zone: TaskEditZone = focus === "timer" ? "advanced" : "essentials";
     if (!taskId) {
       lastOpenedTaskFromUrl.current = null;
       lastPushAssignmentKey.current = null;
+      deepLinkFetchRef.current = null;
       return;
     }
-    const todo = todos.find((t) => t.id === taskId);
-    if (!todo) return;
 
-    if (assignmentAction === "accept" || assignmentAction === "decline") {
-      const actionKey = `${taskId}:${assignmentAction}`;
-      if (lastPushAssignmentKey.current === actionKey) return;
-      lastPushAssignmentKey.current = actionKey;
-      void (async () => {
-        try {
-          const status = assignmentAction === "accept" ? "accepted" : "declined";
-          const updated = await updateTodo(todo.id, { assignmentStatus: status });
-          replaceTodoInLists(updated);
-          toast.success(
-            assignmentAction === "accept" ? t("assign.acceptedFromPush") : t("assign.declinedFromPush"),
-          );
-          lastOpenedTaskFromUrl.current = taskId;
-          openEditRef.current(updated);
-        } catch {
-          toast.error(assignmentAction === "accept" ? t("toast.acceptError") : t("toast.declineError"));
-          lastOpenedTaskFromUrl.current = taskId;
-          openEditRef.current(todo);
-        }
+    const openFromTodo = (todo: Todo) => {
+      if (assignmentAction === "accept" || assignmentAction === "decline") {
+        const actionKey = `${taskId}:${assignmentAction}`;
+        if (lastPushAssignmentKey.current === actionKey) return;
+        lastPushAssignmentKey.current = actionKey;
+        void (async () => {
+          try {
+            const status = assignmentAction === "accept" ? "accepted" : "declined";
+            const updated = await updateTodo(todo.id, { assignmentStatus: status });
+            replaceTodoInLists(updated);
+            toast.success(
+              assignmentAction === "accept" ? t("assign.acceptedFromPush") : t("assign.declinedFromPush"),
+            );
+            lastOpenedTaskFromUrl.current = taskId;
+            openEditRef.current(updated, zone);
+          } catch {
+            toast.error(assignmentAction === "accept" ? t("toast.acceptError") : t("toast.declineError"));
+            lastOpenedTaskFromUrl.current = taskId;
+            openEditRef.current(todo, zone);
+          }
+          router.replace("/todos", { scroll: false });
+        })();
+        return;
+      }
+
+      if (lastOpenedTaskFromUrl.current === taskId) return;
+      lastOpenedTaskFromUrl.current = taskId;
+      openEditRef.current(todo, zone);
+      router.replace("/todos", { scroll: false });
+    };
+
+    const local = todos.find((t) => t.id === taskId);
+    if (local) {
+      openFromTodo(local);
+      return;
+    }
+
+    if (deepLinkFetchRef.current === taskId) return;
+    deepLinkFetchRef.current = taskId;
+    void getTodoById(taskId)
+      .then((fetched) => {
+        replaceTodoInLists(fetched);
+        openFromTodo(fetched);
+      })
+      .catch(() => {
+        toast.error(t("timeTracking.openFailed"));
+        lastOpenedTaskFromUrl.current = taskId;
         router.replace("/todos", { scroll: false });
-      })();
-      return;
-    }
-
-    if (lastOpenedTaskFromUrl.current === taskId) return;
-    lastOpenedTaskFromUrl.current = taskId;
-    openEditRef.current(todo);
-    router.replace("/todos", { scroll: false });
+      });
   }, [loading, todos, searchParams, router, replaceTodoInLists, toast, t]);
 
   const onEditAutoSaved = useCallback(
@@ -1410,27 +1438,30 @@ export default function TodosPage() {
 
         {/* ── Filters panel (collapsible) — below task list toolbar, above table/matrix ── */}
         <div className="rounded-xl border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden mb-4">
-          <button
-            type="button"
-            onClick={() => setShowAdvancedFilters((v) => !v)}
-            className="w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium text-zinc-600 dark:text-slate-300 hover:bg-zinc-50 dark:hover:bg-slate-800 transition-colors"
-          >
-            <span className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-zinc-400 dark:text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
+          <div className="flex items-center gap-1 px-3 py-2.5 hover:bg-zinc-50 dark:hover:bg-slate-800 transition-colors">
+            <button
+              type="button"
+              onClick={() => setShowAdvancedFilters((v) => !v)}
+              className="flex-1 flex items-center justify-between text-sm font-medium text-zinc-600 dark:text-slate-300 min-w-0"
+              aria-expanded={showAdvancedFilters}
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <svg className="w-4 h-4 text-zinc-400 dark:text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
+                </svg>
+                {t("filter.panelTitle")}
+                {(filters.size > 0 || hasAdvancedFilters) && (
+                  <span className="inline-flex items-center rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold px-1.5 py-0.5">
+                    {filters.size + (filterProject !== null ? 1 : 0) + (filterAssignee !== null ? 1 : 0) + (filterDeadline !== "all" ? 1 : 0) + (filterTag !== null ? 1 : 0)}
+                  </span>
+                )}
+              </span>
+              <svg className={`w-4 h-4 text-zinc-400 dark:text-slate-500 transition-transform shrink-0 ${showAdvancedFilters ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
               </svg>
-              {t("filter.panelTitle")}
-              <InfoHint>{t("filter.panelHint")}</InfoHint>
-              {(filters.size > 0 || hasAdvancedFilters) && (
-                <span className="inline-flex items-center rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold px-1.5 py-0.5">
-                  {filters.size + (filterProject !== null ? 1 : 0) + (filterAssignee !== null ? 1 : 0) + (filterDeadline !== "all" ? 1 : 0) + (filterTag !== null ? 1 : 0)}
-                </span>
-              )}
-            </span>
-            <svg className={`w-4 h-4 text-zinc-400 dark:text-slate-500 transition-transform ${showAdvancedFilters ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-            </svg>
-          </button>
+            </button>
+            <InfoHint>{t("filter.panelHint")}</InfoHint>
+          </div>
 
           {showAdvancedFilters && (
             <div className="px-3 pb-3 pt-1 border-t border-zinc-100 dark:border-slate-700/50 space-y-3">
@@ -1574,6 +1605,7 @@ export default function TodosPage() {
               nowMs={nowMs}
               meUid={meUid}
               userDisplayName={userDisplayName}
+              activeTimerTodoId={activeTimerTodoId}
               onSort={(col) => {
                 if (col === sortCol) {
                   setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -1864,6 +1896,7 @@ export default function TodosPage() {
         </div>
       </div>
 
+      <ErrorBoundary>
       <TaskEditModal
         todo={editingTodo}
         form={editForm}
@@ -1916,6 +1949,7 @@ export default function TodosPage() {
           requestDelete(t);
         }}
       />
+      </ErrorBoundary>
 
       <SubtaskModal
         parent={subtaskParent}

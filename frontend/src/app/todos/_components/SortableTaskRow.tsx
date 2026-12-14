@@ -61,6 +61,8 @@ export interface SortableTaskRowProps {
   onBulkToggle: () => void;
   columnOrder?: TaskListColumnId[];
   visibleActions?: TaskListActionId[];
+  /** Todo id with an active timer (any duration) — show Chrono vignette. */
+  activeTimerTodoId?: string | null;
 }
 
 export default function SortableTaskRow({
@@ -95,6 +97,7 @@ export default function SortableTaskRow({
   onBulkToggle,
   columnOrder = DEFAULT_TASK_LIST_COLUMNS,
   visibleActions,
+  activeTimerTodoId = null,
 }: SortableTaskRowProps) {
   const { t } = useLocale();
   const { uiV2 } = useUiV2();
@@ -194,11 +197,29 @@ export default function SortableTaskRow({
         const proj = todo.projectId ? projects.find((p) => p.id === todo.projectId) : undefined;
         const assignedToMe = Boolean(todo.assignedTo && meUid && todo.assignedTo === meUid && todo.userId !== meUid);
         const assignedToOther = Boolean(todo.assignedTo && meUid && todo.assignedTo !== meUid);
+        const timerActive = Boolean(activeTimerTodoId && activeTimerTodoId === todo.id);
         const hasMeta = Boolean(
-          proj || assignedToMe || assignedToOther || todo.assignmentStatus || todo.scheduledSlot || subs.length > 0,
+          timerActive ||
+            proj ||
+            assignedToMe ||
+            assignedToOther ||
+            todo.assignmentStatus ||
+            todo.scheduledSlot ||
+            subs.length > 0,
         );
         const meta = (
           <>
+            {timerActive ? (
+              <span
+                className={`${uiV2 ? "shrink-0" : "ml-1.5"} inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300`}
+                title={t("timeTracking.activeBadgeTitle")}
+              >
+                <svg className="w-2.5 h-2.5 animate-pulse" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <circle cx="12" cy="12" r="6" />
+                </svg>
+                {t("timeTracking.activeBadge")}
+              </span>
+            ) : null}
             {proj ? (
               <span className={`${uiV2 ? "shrink-0" : "ml-1.5"} inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300`}>
                 <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>

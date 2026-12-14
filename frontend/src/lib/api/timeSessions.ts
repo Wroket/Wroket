@@ -1,4 +1,5 @@
 import { API_BASE_URL, parseJsonOrThrow, extractApiMessage } from "./core";
+import { broadcastActiveTimerChanged } from "@/lib/activeTimerSync";
 
 export interface TimeSession {
   id: string;
@@ -10,6 +11,17 @@ export interface TimeSession {
   note: string | null;
   source: "timer" | "manual";
   createdAt: string;
+}
+
+export interface ActiveTimerTodoMeta {
+  id: string;
+  title: string;
+  status: string;
+}
+
+export interface ActiveTimerDetails {
+  activeTimer: TimeSession | null;
+  todo: ActiveTimerTodoMeta | null;
 }
 
 export interface TimeSessionsResponse {
@@ -36,7 +48,9 @@ export async function startTodoTimer(todoId: string): Promise<TimeSession> {
     const body = await parseJsonOrThrow(res);
     throw new Error(extractApiMessage(body, "Erreur"));
   }
-  return (await res.json()) as TimeSession;
+  const session = (await res.json()) as TimeSession;
+  broadcastActiveTimerChanged();
+  return session;
 }
 
 export async function stopTodoTimer(todoId: string): Promise<TimeSession> {
@@ -48,17 +62,27 @@ export async function stopTodoTimer(todoId: string): Promise<TimeSession> {
     const body = await parseJsonOrThrow(res);
     throw new Error(extractApiMessage(body, "Erreur"));
   }
-  return (await res.json()) as TimeSession;
+  const session = (await res.json()) as TimeSession;
+  broadcastActiveTimerChanged();
+  return session;
 }
 
-export async function getActiveTimer(): Promise<TimeSession | null> {
+export async function getActiveTimerDetails(): Promise<ActiveTimerDetails> {
   const res = await fetch(`${API_BASE_URL}/todos/time-sessions/active`, { credentials: "include" });
   if (!res.ok) {
     const body = await parseJsonOrThrow(res);
     throw new Error(extractApiMessage(body, "Impossible de charger le chronomètre"));
   }
-  const data = (await res.json()) as { activeTimer: TimeSession | null };
-  return data.activeTimer;
+  const data = (await res.json()) as ActiveTimerDetails;
+  return {
+    activeTimer: data.activeTimer ?? null,
+    todo: data.todo ?? null,
+  };
+}
+
+export async function getActiveTimer(): Promise<TimeSession | null> {
+  const details = await getActiveTimerDetails();
+  return details.activeTimer;
 }
 
 export async function stopActiveTimer(): Promise<TimeSession> {
@@ -70,7 +94,9 @@ export async function stopActiveTimer(): Promise<TimeSession> {
     const body = await parseJsonOrThrow(res);
     throw new Error(extractApiMessage(body, "Impossible d’arrêter le chronomètre"));
   }
-  return (await res.json()) as TimeSession;
+  const session = (await res.json()) as TimeSession;
+  broadcastActiveTimerChanged();
+  return session;
 }
 
 export async function addManualTodoTimeSession(

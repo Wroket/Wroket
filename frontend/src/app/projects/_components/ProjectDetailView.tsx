@@ -1786,29 +1786,29 @@ export default function ProjectDetailView({
 
         {/* Project settings — collapsible (structure / ACL / portal / timesheet / fields) */}
         <div className="rounded-lg border border-zinc-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setProjectOrgOpen((o) => !o)}
-            className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-zinc-50 dark:hover:bg-slate-800/80 transition-colors"
-            aria-expanded={projectOrgOpen}
-          >
-            <div className="min-w-0 inline-flex items-center gap-1.5">
-              <span className="text-sm font-semibold text-zinc-800 dark:text-slate-100">
+          <div className="flex items-center gap-1 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-slate-800/80 transition-colors">
+            <button
+              type="button"
+              onClick={() => setProjectOrgOpen((o) => !o)}
+              className="flex-1 flex items-center justify-between gap-3 text-left min-w-0"
+              aria-expanded={projectOrgOpen}
+            >
+              <span className="text-sm font-semibold text-zinc-800 dark:text-slate-100 truncate">
                 {t("projects.settingsPanelTitle")}
               </span>
-              <InfoHint>{t("projects.settingsPanelHint")}</InfoHint>
-            </div>
-            <svg
-              className={`w-5 h-5 shrink-0 text-zinc-400 transition-transform ${projectOrgOpen ? "rotate-180" : ""}`}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-              aria-hidden
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
+              <svg
+                className={`w-5 h-5 shrink-0 text-zinc-400 transition-transform ${projectOrgOpen ? "rotate-180" : ""}`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+                aria-hidden
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <InfoHint>{t("projects.settingsPanelHint")}</InfoHint>
+          </div>
 
           {projectOrgOpen && (
             <div className="space-y-4 border-t border-zinc-200 dark:border-slate-700 p-4">

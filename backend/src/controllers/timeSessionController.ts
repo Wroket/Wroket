@@ -31,7 +31,16 @@ export async function listTodoTimeSessions(req: AuthenticatedRequest, res: Respo
 
 export async function getMyActiveTimer(req: AuthenticatedRequest, res: Response) {
   const activeTimer = getActiveTimerForUser(req.user!.uid);
-  res.status(200).json({ activeTimer: activeTimer && !activeTimer.endedAt ? activeTimer : null });
+  const running = activeTimer && !activeTimer.endedAt ? activeTimer : null;
+  if (!running) {
+    res.status(200).json({ activeTimer: null, todo: null });
+    return;
+  }
+  const found = await findTodoForUser(req.user!.uid, running.todoId, req.user!.email ?? "");
+  const todo = found
+    ? { id: found.todo.id, title: found.todo.title, status: found.todo.status }
+    : null;
+  res.status(200).json({ activeTimer: running, todo });
 }
 
 export async function stopMyActiveTimer(req: AuthenticatedRequest, res: Response) {

@@ -61,6 +61,7 @@ export type { SearchResult, LoginOutcome, TwoFactorMethod, UserSessionInfo } fro
 
 export {
   getTodos,
+  getTodoById,
   getAssignedTodos,
   getArchivedTodos,
   createTodo,

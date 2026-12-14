@@ -87,6 +87,7 @@ export interface TaskListProps {
   onBulkComplete: (todos: Todo[]) => void | Promise<void>;
   onBulkArchive: (todos: Todo[]) => void | Promise<void>;
   onBulkDelete: (todos: Todo[]) => void;
+  activeTimerTodoId?: string | null;
 }
 
 function ColumnDragHandle({ listeners, attributes }: {
@@ -222,6 +223,7 @@ export default function TaskList({
   onBulkComplete,
   onBulkArchive,
   onBulkDelete,
+  activeTimerTodoId = null,
 }: TaskListProps) {
   const { t } = useLocale();
   const { uiV2 } = useUiV2();
@@ -666,6 +668,7 @@ export default function TaskList({
                       onBulkToggle={() => toggleSelect(todo.id)}
                       columnOrder={columnOrder}
                       visibleActions={visibleActions}
+                      activeTimerTodoId={activeTimerTodoId}
                     />
                   ))
                 )}
