@@ -16,12 +16,19 @@ async function waitForVerifyToken(email: string, timeoutMs = 5000): Promise<stri
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (fs.existsSync(localStorePath)) {
-      const store = JSON.parse(fs.readFileSync(localStorePath, "utf-8")) as { users?: Record<string, StoredUserRow> };
-      const users = store.users ?? {};
-      for (const row of Object.values(users)) {
-        if (row.email?.trim().toLowerCase() === normalized && row.emailVerifyToken) {
-          return row.emailVerifyToken;
+      try {
+        // Local store can be mid-write during parallel API traffic — retry on partial JSON.
+        const store = JSON.parse(fs.readFileSync(localStorePath, "utf-8")) as {
+          users?: Record<string, StoredUserRow>;
+        };
+        const users = store.users ?? {};
+        for (const row of Object.values(users)) {
+          if (row.email?.trim().toLowerCase() === normalized && row.emailVerifyToken) {
+            return row.emailVerifyToken;
+          }
         }
+      } catch {
+        /* truncated JSON — wait and retry */
       }
     }
     await new Promise((r) => setTimeout(r, 150));
