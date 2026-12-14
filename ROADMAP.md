@@ -186,7 +186,7 @@ Rémédiation code **2026-12-13** (Playwright `e2e/tests/audit-remediation.spec.
 - [x] **P1** — libellés plans unifiés (Pricing) ; badges landing palier ; Outlook empty actionnable ; Assist filtre `expiresAt` ; compteur tâches liste = todos actifs.
 - [x] **P2** — Eisenhower i18n ; `/privacy` FR-first ; Tarifs mobile ; archives overdue seulement `active` ; notes « Détails » ; dashboard sans `Invalid Date`.
 - [x] **Hotfix 2026-12-14** — clic tâche → popup : hooks Drive/Dropbox après `if (!todo)` dans `TaskEditModal` (crash Rules of Hooks + ErrorBoundary collant) ; notes `?id=` : deep-link appliqué une fois + clear URL au select (plus de snap-back) ; reloader multi-instance `notes`/`archivedNotes` ; E2E `core-modals-notes.spec.ts` (3) + suite critique **17/17** verts local.
-- [ ] **Re-test prod ciblé** (post-deploy `main`, ~20–30 min) — PWA, `/about` 404, Admin stats, PDF comité Chrome, chrono orphelin, **clic tâche popup**, **notes depuis tâche** : [`docs/checklist-e2e-prod.md`](docs/checklist-e2e-prod.md) §L.
+- [x] **Re-test prod ciblé 2026-12-14** — après `9111d73`/`939cd22` + purge SW : clic tâche → modal ; notes `?id=` + switch ; dashboard/agenda/projets/settings/archive/teams/admin/share OK ; PWA `sw.js` v6 ; Playwright critique **15/15** (re-run) + suite large 26/31 (échecs = JSON mid-write local-store, durci dans `localAuth`). PDF comité Chrome non rejoué ici.
 
 ## Plan exécutable d'équipe (Q2 2026)
 
